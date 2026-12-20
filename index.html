@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GoldenLink — Pune EMS Dispatch</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <style>
+:root{
+  --bg:#F4F5F6;--card:#FFFFFF;--ink:#14181C;--mute:#5C6570;
+  --accent:#B9382C;--accent-h:#982B21;--accent-soft:#FBF1F0;
+  --ok:#0E7A55;--ok-bg:#E7F5EF;
+  --warn:#946200;--warn-bg:#FDF3DC;
+  --crit:#B42318;--crit-bg:#FDECEB;
+  --info:#334155;--info-bg:#ECEFF3;
+  --line:#DDE1E6;--line-s:#C8CED6;
+  --r:8px;--sh:0 1px 2px rgba(16,24,40,.06);
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'IBM Plex Sans',-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;padding-bottom:48px}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,h4{margin:0 0 6px;line-height:1.25;letter-spacing:-0.01em}
+h1{font-size:21px;font-weight:700}
+h2{font-size:15px;font-weight:600}
+h3{font-size:13.5px;font-weight:600}
+p{margin:0 0 8px}
+.mono{font-family:var(--mono);font-size:12.5px}
+.mute{color:var(--mute)}.small{font-size:12.5px}.b{font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+
+header.top{position:sticky;top:0;z-index:1200;background:#FFFFFF;border-bottom:1px solid var(--line);padding:0 18px;min-height:56px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-0.02em;padding:8px 0}
+.brand-mark{width:10px;height:10px;border-radius:2px;background:var(--accent)}
+.brand small{display:block;font-weight:400;font-size:11px;color:var(--mute);letter-spacing:0}
+nav.tabs{display:flex;gap:2px;align-self:stretch;overflow-x:auto}
+.tab{border:0;border-bottom:2px solid transparent;background:transparent;padding:0 14px;min-height:56px;cursor:pointer;font-weight:500;font-size:13.5px;color:var(--mute);white-space:nowrap;position:relative;display:inline-flex;align-items:center;gap:6px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.badge{background:var(--crit);color:#fff;border-radius:999px;min-width:18px;height:18px;font-size:11px;display:none;align-items:center;justify-content:center;padding:0 5px;font-weight:600;font-family:var(--mono)}
+.meta-pill{font-family:var(--mono);font-size:12px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap}
+
+main{padding:16px 18px;max-width:1600px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.page-head{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.btn{min-height:38px;border-radius:6px;border:1px solid var(--line-s);background:#fff;padding:0 14px;cursor:pointer;font-weight:500;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:#F8F9FA}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.pri:hover{background:var(--accent-h)}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.bad{background:var(--crit);color:#fff;border-color:var(--crit)}
+.btn.sm{min-height:32px;font-size:12.5px;padding:0 10px}
+.btn.lg{min-height:48px;font-size:15px;font-weight:600;flex:1}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+label{display:block;font-weight:500;font-size:12.5px;color:#374151;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:38px;border:1px solid var(--line-s);border-radius:6px;padding:7px 10px;background:#fff;font-size:13.5px}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;min-height:0}
+input[type=range]{padding:0;min-height:26px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.layout2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:4px;padding:2px 8px;font-size:11.5px;font-weight:600;background:var(--info-bg);color:var(--info);white-space:nowrap}
+.chip::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+.chip.plain::before{display:none}
+.c-ok{background:var(--ok-bg);color:var(--ok)}
+.c-warn{background:var(--warn-bg);color:var(--warn)}
+.c-stale{background:#FFF0E5;color:#9A3412}
+.c-crit{background:var(--crit-bg);color:var(--crit)}
+.c-neu{background:var(--info-bg);color:var(--info)}
+
+/* Control room */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;text-align:left;cursor:pointer;width:100%;transition:border-color .12s}
+.kpi-card:hover{border-color:var(--line-s)}
+.kpi-card.warn-on{border-color:#D99B26;background:#FFFCF5}
+.kpi-card.alert-on{border-color:#D9534F;background:#FFF8F8}
+.kpi-label{font-size:12px;font-weight:500;color:var(--mute)}
+.kpi-val{font-family:var(--mono);font-size:24px;font-weight:600;line-height:1.25;margin:2px 0}
+.kpi-sub{font-size:11.5px;color:var(--mute)}
+
+.cr-shell{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start}
+.cr-sidebar{position:sticky;top:70px}
+.cr-queue-scroll{max-height:calc(100vh - 280px);overflow:auto}
+.filter-row{display:flex;gap:4px;margin:8px 0 10px}
+.fpill{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:500;cursor:pointer;min-height:30px;color:var(--mute)}
+.fpill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.subtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.subtab{border:0;border-bottom:2px solid transparent;background:transparent;padding:0 12px;min-height:38px;cursor:pointer;font-weight:500;font-size:13px;color:var(--mute);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.subtab:hover{color:var(--ink)}
+.subtab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.subtab .ct{font-family:var(--mono);font-size:11px;background:var(--bg);color:var(--mute);border-radius:4px;padding:1px 5px}
+.subtab .ct.hot{background:var(--crit);color:#fff}
+
+.next-line{margin:10px 0 12px;padding:8px 12px;background:var(--accent-soft);border-left:3px solid var(--accent);font-size:13px}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+.plan{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:#fff}
+.plan.active{border:1.5px solid var(--ok);background:#F8FCFA}
+.plan.backup{border:1.5px dashed #6B21A8;background:#FCFAFF}
+.plan.sup{opacity:.6}
+
+.mapwrap{position:relative;height:100%;min-height:380px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#E9ECEF}
+.mapbox{height:440px;min-height:380px;margin-bottom:14px}
+.mapbox.sm{height:420px}
+.map{height:100%;min-height:380px;width:100%;background:#E9ECEF}
+.maptools{position:absolute;top:10px;right:10px;z-index:1000;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px;display:flex;gap:3px;align-items:center;font-size:11.5px}
+.maptools button{border:0;background:transparent;border-radius:4px;min-height:26px;padding:0 9px;cursor:pointer;font-weight:500;color:var(--mute)}
+.maptools button.on{background:var(--ink);color:#fff}
+.tilemsg{position:absolute;left:10px;bottom:10px;z-index:1000;background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:12px}
+
+.mk-acc{width:20px;height:20px;border-radius:50%;background:#C81E1E;border:3px solid #fff;box-shadow:0 0 0 0 rgba(200,30,30,.55);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(200,30,30,0)}100%{box-shadow:0 0 0 0 rgba(200,30,30,0)}}
+.mk-hosp{width:26px;height:26px;border-radius:5px;background:#fff;border:2.5px solid var(--ok);color:#B42318;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mk-hosp.ageing{border-color:#C27803}.mk-hosp.stale{border-color:#C2410C;border-style:dashed}.mk-hosp.bk{outline:2px solid #6B21A8}
+.mk-amb{background:#14181C;color:#fff;border-radius:4px;border:1.5px solid #fff;padding:1px 6px;font-family:var(--mono);font-size:11.5px;font-weight:600;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.mk-amb.off{background:#6B7280;opacity:.8}.mk-amb.busy{background:#B9382C}
+.leaflet-marker-icon.ambicon{transition:transform .5s linear}
+.mk-user{width:14px;height:14px;border-radius:50%;background:#0E7A55;border:2.5px solid #fff}
+
+.stepper{display:flex;gap:4px;overflow-x:auto;padding:6px 0}
+.step{flex:1;min-width:68px;text-align:center;font-size:10.5px;font-weight:500;color:var(--mute)}
+.step i{display:block;height:4px;border-radius:2px;background:var(--line);margin-bottom:4px}
+.step.done i{background:var(--ok)}.step.cur i{background:var(--accent)}.step.cur{color:var(--ink);font-weight:600}
+
+.inc{border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px;cursor:pointer;background:#fff}
+.inc:hover{border-color:var(--line-s)}
+.inc.sel{border-color:var(--accent);background:var(--accent-soft)}
+.inc.act{border-left:3px solid var(--accent)}
+
+.alert{border-left:3px solid #D99B26;background:#FFFCF5;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:8px}
+.alert.critical{border-left-color:var(--crit);background:#FFF8F8}
+.alert.info{border-left-color:#475569;background:#F8FAFC}
+.alert.done{opacity:.55}
+.banner{background:var(--crit-bg);border:1px solid #F3B7B2;border-left:4px solid var(--crit);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}.kv span:nth-child(odd){color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.tl{max-height:340px;overflow:auto;font-size:12.5px;border-top:1px solid var(--line)}.tl div{padding:6px 0;border-bottom:1px solid #F0F2F5}
+details summary{cursor:pointer;font-weight:600;font-size:12.5px;min-height:30px;display:flex;align-items:center;color:#374151}
+.bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--ok)}
+.sw{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:36px;font-weight:500;font-size:13px}
+.empty{padding:18px;text-align:center;color:var(--mute);background:#F8F9FA;border:1px dashed var(--line-s);border-radius:6px;font-size:13px}
+
+.modal{position:fixed;inset:0;background:rgba(20,24,28,.45);z-index:3000;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}.modal .box{background:#fff;border-radius:var(--r);padding:20px;max-width:460px;width:100%;border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+#toasts{position:fixed;right:14px;top:68px;z-index:3500;display:flex;flex-direction:column;gap:6px;max-width:340px}
+.toast{background:var(--ink);color:#fff;border-radius:6px;padding:9px 13px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.toast.ok{background:var(--ok)}.toast.bad{background:var(--crit)}
+
+footer.foot{position:fixed;left:0;right:0;bottom:0;z-index:2000;background:#fff;border-top:1px solid var(--line);text-align:center;font-size:12px;padding:8px;color:var(--mute)}
+@media(max-width:1100px){.layout2,.cr-shell{grid-template-columns:1fr}.cr-sidebar{position:static}.cr-queue-scroll{max-height:none}.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding:10px}.g2{grid-template-columns:1fr}.mapbox{height:380px}header.top{padding:0 10px;gap:8px}.tab{min-height:46px;padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>GoldenLink<small>Pune EMS Dispatch</small></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button class="tab" role="tab" data-act="view" data-v="reporter">Reporter</button>
+      <button class="tab" role="tab" data-act="view" data-v="control">Control Room<span class="badge" id="alert-badge">0</span></button>
+      <button class="tab" role="tab" data-act="view" data-v="hospital">Hospital</button>
+      <button class="tab" role="tab" data-act="view" data-v="ambulance">Ambulance</button>
+    </nav>
+    <span class="sp"></span>
+    <span class="meta-pill" id="api-status">Sample data</span>
+    <span class="meta-pill" id="clock">--:--:--</span>
+    <button class="btn sm" data-act="reset">Reset</button>
+  </header>
+
+  <main>
+    <!-- REPORTER -->
+    <section class="view" id="v-reporter">
+      <div class="page-head">
+        <div>
+          <h1>Report a road accident</h1>
+          <p class="mute small" style="margin:0">Reports go directly to a dispatcher. Call 108 immediately if someone is unresponsive or trapped.</p>
+        </div>
+      </div>
+      <div class="layout2">
+        <div>
+          <div class="card" id="rep-loc-card">
+            <h2>1. Location</h2>
+            <div id="rep-loc-msg" class="mute small">Share your GPS location or tap on the Pune map to drop a pin.</div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn pri" data-act="geo">Use current location</button>
+              <button class="btn" data-act="demoloc">Pin Shivajinagar, Pune</button>
+            </div>
+            <details style="margin-top:8px">
+              <summary>Highway preset points</summary>
+              <div class="row" id="hw-demos" style="margin-top:6px"></div>
+            </details>
+          </div>
+
+          <div class="card" id="step-hw" hidden>
+            <h2>2. Highway incident?</h2>
+            <div class="row">
+              <button class="btn lg" id="hw-yes" data-act="hwchoice" data-v="1">Yes — highway</button>
+              <button class="btn lg" id="hw-no" data-act="hwchoice" data-v="0">No — city road</button>
+            </div>
+          </div>
+
+          <div class="card" id="rep-form" hidden>
+            <h2>3. Incident details</h2>
+            <div id="hw-fields" hidden>
+              <label for="f-hw">Highway</label><select id="f-hw"></select>
+              <div class="g2">
+                <div><label for="f-km">Nearest km marker</label><input id="f-km" type="number" min="0" max="999" value="12"></div>
+                <div><label for="f-dir">Direction / lane</label><input id="f-dir" placeholder="e.g. towards Solapur, left lane"></div>
+              </div>
+              <p class="small mono" id="chain-text" style="margin-top:6px"></p>
+            </div>
+            <div class="g2">
+              <div><label for="f-veh">Vehicle type</label><select id="f-veh"><option value="two-wheeler">Two-wheeler</option><option value="car">Car</option><option value="truck">Truck</option><option value="other">Other</option></select></div>
+              <div><label for="f-vic">Estimated injured</label><input id="f-vic" type="number" min="1" max="30" value="2"></div>
+              <div><label for="f-unc">Anyone unconscious?</label><select id="f-unc"><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></div>
+              <div class="hwonly"><label for="f-block">Road blocked?</label><select id="f-block"><option value="no">No</option><option value="yes">Yes</option></select></div>
+              <div class="hwonly"><label for="f-weaksig">Poor mobile signal?</label><select id="f-weaksig"><option value="no">No</option><option value="yes">Yes</option></select></div>
+            </div>
+            <label for="f-note">Notes for dispatcher</label>
+            <textarea id="f-note" rows="2" placeholder="Landmark, traffic, or visible injuries"></textarea>
+            <label class="sw"><input type="checkbox" id="chk-weak"> Simulate offline queue</label>
+            <div class="row" style="margin-top:8px">
+              <button class="btn pri lg" data-act="submit">Submit report</button>
+            </div>
+          </div>
+
+          <div class="card" id="rep-queue" hidden></div>
+        </div>
+
+        <div>
+          <div class="mapbox sm" id="shell-reporter"></div>
+          <div class="card" id="rep-track"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROL ROOM -->
+    <section class="view" id="v-control">
+      <div class="kpi-strip" id="cr-kpis"></div>
+      <div class="cr-shell">
+        <aside class="cr-sidebar">
+          <div class="card">
+            <div class="row" style="margin-bottom:8px">
+              <h2 style="margin:0">Incidents</h2>
+              <span class="sp"></span>
+              <span class="small mono mute" id="cr-qcount">0</span>
+            </div>
+            <input id="cr-search" type="search" placeholder="Filter by ID, road, or note..." aria-label="Search incidents">
+            <div class="filter-row">
+              <button class="fpill on" data-act="qfilter" data-f="open">Open</button>
+              <button class="fpill" data-act="qfilter" data-f="action">Action required</button>
+              <button class="fpill" data-act="qfilter" data-f="all">All</button>
+            </div>
+            <div class="cr-queue-scroll" id="cr-queue"></div>
+          </div>
+        </aside>
+
+        <section>
+          <div id="cr-banner"></div>
+          <div class="mapbox" id="shell-control"></div>
+          <div class="card">
+            <div class="subtabs" id="cr-subtabs" role="tablist"></div>
+            <div id="cr-panel"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- HOSPITAL -->
+    <section class="view" id="v-hospital">
+      <div class="layout2">
+        <div>
+          <div class="card">
+            <div class="row">
+              <h2 style="margin:0">Hospital desk</h2>
+              <span class="sp"></span>
+              <select id="sel-hosp" style="max-width:340px" aria-label="Select hospital"></select>
+            </div>
+          </div>
+          <div id="hp-reconfirm"></div>
+          <div class="card" id="hp-case"></div>
+          <div class="card" id="hp-pass"></div>
+        </div>
+        <div>
+          <div class="mapbox sm" id="shell-hospital"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AMBULANCE -->
+    <section class="view" id="v-ambulance">
+      <div class="layout2">
+        <div>
+          <div class="card">
+            <h2>Unit selector</h2>
+            <div class="row" id="amb-pick"></div>
+          </div>
+          <div class="card" id="amb-assign"></div>
+          <div class="card" id="amb-gps"></div>
+          <div class="card" id="amb-status"></div>
+        </div>
+        <div>
+          <div class="mapbox sm" id="shell-ambulance"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="box">
+      <h2 id="m-title"></h2>
+      <div id="m-body"></div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button class="btn" id="m-cancel">Cancel</button>
+        <button class="btn pri" id="m-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <footer class="foot">Demo mode — sample Pune data only. For real emergencies, call 108.</footer>
+
+<script>
+"use strict";
+const API_BASE = window.GL_API_BASE || 'http://localhost:8080/api';
+let apiOnline = false;
+function shouldProbeApi() {
+  if (window.GL_API_BASE) return true;
+  const h = location.hostname;
+  return location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1';
+}
+
+const CFG = {
+  center: [18.5204, 73.8567], target: 40, roadFactor: 1.3, urban: 30, hwy: 50,
+  sceneWait: 18000, gpsEvery: 10000,
+  region: { latMin: 18.3, latMax: 18.75, lonMin: 73.6, lonMax: 74.1 }
+};
+const CAPS = [
+  ['trauma', 'Trauma care'], ['ct', 'CT scan'], ['blood', 'Blood bank'],
+  ['neuro', 'Neurosurgery'], ['icu', 'ICU bed'], ['intake', 'ER intake']
+];
+const HWS = [
+  ['NH48', 'NH48 — Pune–Bengaluru / Mumbai Expressway'],
+  ['NH65', 'NH65 — Pune–Solapur Rd'],
+  ['NH60', 'NH60 — Pune–Nashik Rd'],
+  ['NH548', 'NH548 — Pune–Ahmednagar Rd'],
+  ['Satara Rd', 'Pune–Satara Rd']
+];
+const HW_DEMOS = [
+  ['Hadapsar (NH65)', 18.498, 73.94, 'NH65', 12],
+  ['Bhosari (NH60)', 18.645, 73.845, 'NH60', 8],
+  ['Navale Bridge (NH48)', 18.47, 73.815, 'NH48', 6],
+  ['Wagholi (NH548)', 18.58, 73.98, 'NH548', 9]
+];
+const FLOW = ['REPORTED', 'VERIFIED', 'PLANNED', 'CONFIRMED', 'DISPATCHED', 'ON_SCENE', 'TRANSPORTING', 'HANDED_OVER', 'CLOSED'];
+const CHIPS = {
+  REPORTED: 'c-warn', VERIFIED: 'c-neu', PLANNED: 'c-neu', CONFIRMED: 'c-ok',
+  DISPATCHED: 'c-ok', ON_SCENE: 'c-ok', TRANSPORTING: 'c-ok', SWITCHING: 'c-warn',
+  HANDED_OVER: 'c-ok', CLOSED: 'c-neu', CANCELLED: 'c-crit'
+};
+const TRUST_DATA = {
+  H4: { score: 90.0, tier: 'High', acc: 90.0, ack: 26.6, fresh: 97.5, cases: 40 },
+  H1: { score: 84.9, tier: 'High', acc: 90.0, ack: 34.9, fresh: 85.0, cases: 40 },
+  H2: { score: 82.1, tier: 'High', acc: 92.5, ack: 27.9, fresh: 65.0, cases: 40 },
+  H6: { score: 76.3, tier: 'Medium', acc: 85.0, ack: 40.4, fresh: 60.0, cases: 40 },
+  H3: { score: 67.5, tier: 'Medium', acc: 57.5, ack: 54.5, fresh: 77.5, cases: 40 },
+  H5: { score: 65.6, tier: 'Medium', acc: 77.5, ack: 59.4, fresh: 57.5, cases: 40 }
+};
+
+const mins = m => Date.now() - m * 60000;
+function seedHospitals() {
+  const mk = (id, name, lat, lon, has, age, accept, beh, over) => {
+    const caps = {};
+    CAPS.forEach(([k]) => {
+      caps[k] = { declared: has.includes(k) || k === 'intake', at: mins((over && over[k]) || age), source: 'Registry' };
+    });
+    const t = TRUST_DATA[id] || { score: 70.0, tier: 'Medium' };
+    return { id, name, lat, lon, caps, accept, behavior: beh, trustScore: t.score, trustTier: t.tier, reconfirm: null };
+  };
+  return {
+    H1: mk('H1', 'Sassoon General Hospital', 18.5273, 73.8744, ['trauma', 'ct', 'blood', 'icu'], 8, 0.92, 'normal'),
+    H2: mk('H2', 'Ruby Hall Clinic', 18.5314, 73.8774, ['trauma', 'ct', 'blood', 'neuro'], 12, 0.90, 'normal', { ct: 150 }),
+    H3: mk('H3', 'Jehangir Hospital', 18.5304, 73.8760, ['trauma', 'ct', 'icu'], 20, 0.55, 'decline'),
+    H4: mk('H4', 'Deenanath Mangeshkar Hospital', 18.5018, 73.8302, ['trauma', 'ct', 'blood', 'neuro', 'icu'], 5, 0.94, 'normal'),
+    H5: mk('H5', 'Sahyadri Hospital, Deccan', 18.5167, 73.8409, ['trauma', 'icu'], 45, 0.60, 'slow'),
+    H6: mk('H6', 'Aditya Birla Memorial Hospital', 18.6298, 73.7997, ['trauma', 'ct', 'blood'], 95, 0.85, 'normal')
+  };
+}
+function seedAmbs() {
+  const b = [
+    ['A1', 'Shivajinagar', 18.5308, 73.8475, 0.95],
+    ['A2', 'Kothrud', 18.5074, 73.8077, 0.90],
+    ['A3', 'Hadapsar', 18.5089, 73.9259, 0.85],
+    ['A4', 'Pimpri', 18.6279, 73.8009, 0.92],
+    ['A5', 'Katraj', 18.4575, 73.8677, 0.88]
+  ];
+  const o = {};
+  b.forEach(([id, n, lat, lon, r]) => {
+    o[id] = { id, name: id, baseName: n, base: [lat, lon], lat, lon, reliability: r, status: 'available', crew: 'Standby', assign: null, lastGps: Date.now(), gpsLat: lat, gpsLon: lon, silent: false, gpsSrc: 'sim' };
+  });
+  return o;
+}
+
+const TAB = Math.random().toString(36).slice(2);
+let S = null, bc = null;
+function defaultState() {
+  return {
+    rev: 1, ts: Date.now(), counter: 0, incidents: [],
+    hospitals: seedHospitals(), ambs: seedAmbs(), timeline: [], alerts: [],
+    suppressed: {}, queue: [], speed: 10, autoHosp: true, leader: null,
+    weights: { response: 25, onward: 15, cap: 25, fresh: 12, accept: 10, amb: 5, unc: 1 },
+    thr: { ack: 60, gps: 25, eta: 25, owner: 30 }
+  };
+}
+function hydrateTrust(st) {
+  const sh = seedHospitals();
+  Object.keys(sh).forEach(k => {
+    if (st.hospitals[k] && st.hospitals[k].trustScore == null) {
+      st.hospitals[k].trustScore = sh[k].trustScore;
+      st.hospitals[k].trustTier = sh[k].trustTier;
+    }
+  });
+  return st;
+}
+function save(structural) {
+  if (structural) S.rev++;
+  S.ts = Date.now();
+  try { localStorage.setItem('gl_state', JSON.stringify(S)); } catch (e) {}
+  try { bc && bc.postMessage({ from: TAB, S }); } catch (e) {}
+}
+function pullLatest() {
+  try {
+    const r = localStorage.getItem('gl_state');
+    if (r) {
+      const o = JSON.parse(r);
+      if (o && o.ts > S.ts) { const ch = o.rev !== S.rev; S = hydrateTrust(o); return ch; }
+    }
+  } catch (e) {}
+  return false;
+}
+async function checkBackend() {
+  if (!shouldProbeApi()) return;
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 1600);
+    const r = await fetch(API_BASE + '/health', { signal: ctl.signal }); clearTimeout(to);
+    apiOnline = r.ok;
+  } catch (e) { apiOnline = false; }
+  const el = $('#api-status');
+  if (el) el.textContent = apiOnline ? 'API connected' : 'Sample data';
+}
+function pushApi(path, method, body) {
+  if (!apiOnline) return;
+  fetch(API_BASE + path, { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).catch(() => {});
+}
+
+const H = id => S.hospitals[id], A = id => S.ambs[id], INC = id => S.incidents.find(i => i.id === id);
+const isOpen = i => !['CLOSED', 'CANCELLED'].includes(i.status);
+let myInc = null, selInc = null, selAmb = 'A1', selHosp = 'H1', repLoc = null, repHw = null;
+let lastTick = Date.now(), nextGpsAt = Date.now() + CFG.gpsEvery, devPos = null, devWatch = null;
+let openWhy = {}, curView = 'reporter', crFilter = 'open', crSearch = '', crSub = 'overview', tlScope = 'sel';
+try { myInc = sessionStorage.getItem('gl_my'); } catch (e) {}
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const tm = t => new Date(t).toLocaleTimeString('en-GB');
+const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function hav(a, b) {
+  const R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
+  const x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+const pt = o => [o.lat, o.lon];
+function toast(msg, kind) {
+  const d = document.createElement('div'); d.className = 'toast ' + (kind || ''); d.textContent = msg;
+  $('#toasts').appendChild(d); setTimeout(() => d.remove(), 3800);
+}
+let modalVal = null;
+function ask(title, html, ok = 'Confirm', cls = 'pri') {
+  return new Promise(res => {
+    $('#m-title').textContent = title; $('#m-body').innerHTML = html;
+    const b = $('#m-ok'); b.textContent = ok; b.className = 'btn ' + cls;
+    $('#modal').classList.add('on');
+    const done = v => { const s = $('#m-reason'); modalVal = s ? s.value : null; $('#modal').classList.remove('on'); b.onclick = null; $('#m-cancel').onclick = null; res(v); };
+    b.onclick = () => done(true); $('#m-cancel').onclick = () => done(false); b.focus();
+  });
+}
+function incText(i) {
+  const l = i.loc;
+  if (i.hw) return `${i.hw.code}, km ${i.hw.km}`;
+  return `${l.lat.toFixed(4)}, ${l.lon.toFixed(4)} (${l.src})`;
+}
+const chip = st => `<span class="chip ${CHIPS[st] || 'c-neu'}">${st.replace('_', ' ')}</span>`;
+const log = (actor, text, incId) => S.timeline.push({ t: Date.now(), actor, text, inc: incId || null });
+function dl(name, mime, txt) {
+  try { const a = document.createElement('a'); a.href = 'data:' + mime + ';charset=utf-8,' + encodeURIComponent(txt); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  catch (e) { toast('Download blocked', 'bad'); }
+}
+function commit() { save(true); renderAll(); }
+
+function capState(h, k) {
+  const c = h.caps[k]; if (!c) return { state: 'missing', age: 1e9, declared: false };
+  const age = (Date.now() - c.at) / 60000;
+  return { state: age < 30 ? 'fresh' : age < 120 ? 'ageing' : 'stale', age, declared: c.declared, c };
+}
+function readyBadge(cs) {
+  const m = cs.state === 'fresh' ? ['c-ok', 'Confirmed'] : cs.state === 'ageing' ? ['c-warn', 'Ageing'] : ['c-stale', 'Unconfirmed'];
+  return `<span class="chip ${m[0]}">${m[1]}</span>`;
+}
+function hospClass(h, needs) {
+  let w = 'fresh';
+  (needs || ['trauma', 'ct']).forEach(n => {
+    const s = capState(h, n).state;
+    if (s === 'stale' || s === 'missing') w = 'stale';
+    else if (s === 'ageing' && w === 'fresh') w = 'ageing';
+  });
+  return w;
+}
+function needsOf(i) {
+  const n = ['trauma', 'intake'];
+  if (i.unconscious === 'yes') n.push('ct', 'neuro', 'icu');
+  else if (i.unconscious === 'unsure') n.push('ct');
+  if (i.victims >= 2 || i.vehicle === 'truck') n.push('blood');
+  return [...new Set(n)];
+}
+const capName = k => (CAPS.find(c => c[0] === k) || [k, k])[1];
+function acceptEst(h) {
+  const ts = Object.values(h.caps).map(c => c.at);
+  const age = (Date.now() - Math.max(...ts)) / 60000;
+  const decl = Object.values(h.caps).filter(c => c.declared).length / CAPS.length;
+  const decay = clamp(1 - age / 240);
+  return clamp((0.7 * h.accept + 0.3 * decl) * decay + 0.5 * (1 - decay) * h.accept);
+}
+function requestReconfirm(inc) {
+  const needs = needsOf(inc);
+  Object.values(S.hospitals).forEach(h => {
+    const st = needs.filter(n => capState(h, n).state === 'stale');
+    if (st.length && !h.reconfirm) {
+      h.reconfirm = { at: Date.now(), caps: st, inc: inc.id };
+      log('system', `Reconfirmation requested from ${h.name}: ${st.map(capName).join(', ')}`, inc.id);
+    }
+  });
+}
+
+/* Map setup (keyless Esri Topo + OSM France) */
+const MV = {}; let tileMode = 'light';
+const TILES = {
+  light: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', attr: 'Tiles © Esri', sub: 'abc', maxNative: 17 },
+  std: { url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', attr: '© OpenStreetMap contributors, OSM France', sub: 'abc', maxNative: 19 }
+};
+function mapShell(key) {
+  return `<div class="mapwrap"><div id="map-${key}" class="map"></div><div class="maptools"><button data-act="tile" data-m="light" class="on">Map</button><button data-act="tile" data-m="std">Street</button></div><div class="tilemsg" id="tm-${key}" hidden>Map tiles unavailable</div></div>`;
+}
+function addTiles(mv, mode) {
+  if (mv.tl) mv.map.removeLayer(mv.tl);
+  const t = TILES[mode]; mv.err = 0;
+  mv.tl = L.tileLayer(t.url, { maxZoom: 19, maxNativeZoom: t.maxNative || 19, subdomains: t.sub, attribution: t.attr }).addTo(mv.map);
+  mv.tl.on('tileload', () => { mv.loaded = true; const m = $('#tm-' + mv.key); if (m) m.hidden = true; });
+  mv.tl.on('tileerror', () => { mv.err++; if (mv.err >= 5 && mode === 'light') setTiles('std', true); });
+}
+function setTiles(mode, auto) {
+  tileMode = mode; Object.values(MV).forEach(m => addTiles(m, mode));
+  $$('[data-act=tile]').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  if (auto) toast('Switched to street map layer');
+}
+function ensureMap(key) {
+  if (MV[key]) return MV[key];
+  if (typeof L === 'undefined') return null;
+  const el = document.getElementById('map-' + key);
+  if (!el || !el.offsetHeight) return null;
+  try {
+    const map = L.map(el, { center: CFG.center, zoom: 12, minZoom: 10, maxBounds: [[18.2, 73.5], [18.85, 74.2]], maxBoundsViscosity: 0.8 });
+    map.attributionControl.setPrefix(false);
+    const mv = MV[key] = { key, map, stat: L.layerGroup().addTo(map), route: L.layerGroup().addTo(map), ambs: {}, sig: '', loaded: false };
+    addTiles(mv, tileMode);
+    setTimeout(() => { if (!mv.loaded) { const m = $('#tm-' + key); if (m) m.hidden = false; } }, 7000);
+    if (key === 'reporter') map.on('click', e => setRepLoc(e.latlng.lat, e.latlng.lng, null, 'manual'));
+    map.invalidateSize(); return mv;
+  } catch (e) { return null; }
+}
+const refreshMaps = () => Object.values(MV).forEach(m => { try { m.map.invalidateSize(); } catch (e) {} });
+const ic = (cls, html, w, h) => L.divIcon({ className: cls, html, iconSize: [w, h], iconAnchor: [w / 2, h / 2] });
+function incFor(key) {
+  if (key === 'control') return selInc ? INC(selInc) : null;
+  if (key === 'reporter') return myInc ? INC(myInc) : null;
+  const open = S.incidents.filter(i => isOpen(i) && i.activePlan);
+  if (key === 'ambulance') return open.find(i => i.activePlan.ambId === selAmb) || null;
+  return open.find(i => i.activePlan.hospId === selHosp) || null;
+}
+function ambIcon(a) {
+  const off = a.status === 'unavailable', busy = a.status === 'assigned';
+  return ic('ambicon', `<div class="mk-amb ${off ? 'off' : busy ? 'busy' : ''}">${a.id}</div>`, 36, 20);
+}
+function ptsUpTo(leg, d) {
+  const out = [];
+  for (let i = 0; i < leg.pts.length; i++) {
+    if (leg.cum[i] <= d) out.push(leg.pts[i]); else { out.push(posAt(leg, d)); break; }
+  }
+  return out;
+}
+function drawLeg(g, leg, prog, color, w) {
+  if (!leg) return;
+  if (prog >= leg.len) L.polyline(leg.pts, { color, weight: w + 1, opacity: 0.95 }).addTo(g);
+  else if (prog <= 0) L.polyline(leg.pts, { color, weight: w, dashArray: '7 7', opacity: 0.85 }).addTo(g);
+  else {
+    L.polyline(ptsUpTo(leg, prog), { color, weight: w + 1, opacity: 0.95 }).addTo(g);
+    const rest = [posAt(leg, prog)].concat(leg.pts.filter((p, i) => leg.cum[i] > prog));
+    L.polyline(rest, { color, weight: w, dashArray: '7 7', opacity: 0.85 }).addTo(g);
+  }
+}
+function drawMap(key) {
+  const mv = ensureMap(key); if (!mv) return;
+  const inc = incFor(key), ap = inc && inc.activePlan, bk = inc && inc.backup, needs = inc ? needsOf(inc) : null;
+  const hs = key === 'control' ? Object.values(S.hospitals) : [ap && H(ap.hospId), key === 'hospital' && H(selHosp)].filter(Boolean);
+  const sig = [key, inc && inc.id, inc && inc.status, ap && ap.hospId, bk && bk.hospId, ...hs.map(h => h.id + hospClass(h, needs))].join('|');
+  if (sig !== mv.sig) {
+    const newInc = mv.sig.split('|')[1] !== String(inc && inc.id);
+    mv.sig = sig; mv.stat.clearLayers();
+    if (inc && inc.status !== 'CANCELLED') L.marker(pt(inc.loc), { icon: ic('', `<div class="mk-acc"></div>`, 20, 20), title: inc.id, zIndexOffset: 500 }).addTo(mv.stat).bindTooltip(inc.id + ' · ' + incText(inc));
+    hs.forEach(h => {
+      const cl = hospClass(h, needs), isB = bk && bk.hospId === h.id;
+      L.marker(pt(h), { icon: ic('', `<div class="mk-hosp ${cl} ${isB ? 'bk' : ''}">H</div>`, 26, 26), title: h.name })
+        .addTo(mv.stat)
+        .bindTooltip(`${h.name} · trust ${h.trustScore.toFixed(1)}` + (ap && ap.hospId === h.id ? ' (Primary)' : '') + (isB ? ' (Backup)' : ''));
+    });
+    if (newInc && inc && key !== 'reporter') {
+      const pts = [pt(inc.loc)];
+      if (ap) pts.push(pt(H(ap.hospId)), pt(A(ap.ambId)));
+      else if (key === 'control') pts.push(...Object.values(S.hospitals).slice(0, 4).map(pt));
+      try { mv.map.fitBounds(pts, { padding: [50, 50], maxZoom: 14 }); } catch (e) {}
+    }
+  }
+  mv.route.clearLayers();
+  if (inc && ap) {
+    const m = inc.move, l0 = m ? m.legs[0] : ap.legs && ap.legs[0], l1 = m ? m.legs[1] : ap.legs && ap.legs[1];
+    const pr0 = m ? (m.leg > 0 ? (l0 ? l0.len : 0) : m.dist) : 0, pr1 = m && m.leg === 1 ? m.dist : 0;
+    drawLeg(mv.route, l0, pr0, '#B9382C', 4); drawLeg(mv.route, l1, pr1, '#0E7A55', 4);
+  }
+  if (inc && bk && bk.legs && (key === 'control' || key === 'hospital')) {
+    bk.legs.forEach(l => l && L.polyline(l.pts, { color: '#6B21A8', weight: 2.5, dashArray: '4 8', opacity: 0.8 }).addTo(mv.route));
+  }
+  const show = key === 'control' ? Object.values(S.ambs) : [ap && A(ap.ambId), key === 'ambulance' && A(selAmb)].filter(Boolean);
+  const ids = {};
+  show.forEach(a => {
+    ids[a.id] = 1; let m = mv.ambs[a.id]; const k = a.status;
+    if (!m) { m = mv.ambs[a.id] = L.marker([a.lat, a.lon], { icon: ambIcon(a), zIndexOffset: 900 }).addTo(mv.map); m._k = k; }
+    else { m.setLatLng([a.lat, a.lon]); if (m._k !== k) { m.setIcon(ambIcon(a)); m._k = k; } }
+  });
+  Object.keys(mv.ambs).forEach(id => { if (!ids[id]) { mv.map.removeLayer(mv.ambs[id]); delete mv.ambs[id]; } });
+  if (key === 'reporter') drawRep(mv, inc);
+}
+let repMk = null, repAcc = null, repDot = null;
+function drawRep(mv, inc) {
+  if (inc || !repLoc) { [repMk, repAcc, repDot].forEach(x => { if (x) mv.map.removeLayer(x); }); repMk = repAcc = repDot = null; return; }
+  if (!repMk) {
+    repMk = L.marker([repLoc.lat, repLoc.lon], { draggable: true, icon: ic('', `<div class="mk-acc"></div>`, 20, 20), zIndexOffset: 600 }).addTo(mv.map);
+    repMk.on('dragend', e => { const p = e.target.getLatLng(); setRepLoc(p.lat, p.lng, null, 'manual'); });
+  }
+  const k = repLoc.lat + ',' + repLoc.lon + ',' + repLoc.src;
+  if (mv.repK !== k) { mv.repK = k; drawRepExtras(mv); }
+}
+
+/* Routing */
+const RC = {};
+const rkey = (a, b) => [a, b].map(p => p.map(x => x.toFixed(4)).join(',')).join('>');
+function mkLeg(pts, dur, src) {
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + hav(pts[i - 1], pts[i]) * 1000);
+  return { pts, cum, len: cum[cum.length - 1] || 1, dur: Math.max(dur, 30), src };
+}
+function posAt(leg, d) {
+  d = clamp(d, 0, leg.len); let i = 1;
+  while (i < leg.cum.length - 1 && leg.cum[i] < d) i++;
+  const a = leg.pts[i - 1], b = leg.pts[i], seg = (leg.cum[i] - leg.cum[i - 1]) || 1, t = clamp((d - leg.cum[i - 1]) / seg);
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+function fallbackLeg(a, b, hw) {
+  const n = 50, km = hav(a, b) * CFG.roadFactor, dx = b[1] - a[1], dy = b[0] - a[0], off = 0.08, pts = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, s = Math.sin(Math.PI * t) * off; pts.push([a[0] + dy * t - dx * s, a[1] + dx * t + dy * s]); }
+  return mkLeg(pts, km / (hw ? CFG.hwy : CFG.urban) * 3600, 'Estimated route');
+}
+async function fetchRoute(a, b, hw) {
+  const k = rkey(a, b); if (RC[k]) return RC[k]; let leg = null;
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`, { signal: ctl.signal });
+    clearTimeout(to);
+    const j = await r.json(); const rt = j.routes && j.routes[0];
+    if (rt) {
+      let p = rt.geometry.coordinates.map(c => [c[1], c[0]]);
+      const st = Math.ceil(p.length / 150);
+      if (st > 1) { const q = p.filter((x, i) => i % st === 0); q.push(p[p.length - 1]); p = q; }
+      leg = mkLeg(p, rt.duration, 'OSRM road route');
+    }
+  } catch (e) {}
+  if (!leg) leg = fallbackLeg(a, b, hw);
+  RC[k] = leg; return leg;
+}
+function estMin(a, b, hw) {
+  const c = RC[rkey(a, b)]; if (c && c.src === 'OSRM road route') return c.dur / 60;
+  return hav(a, b) * CFG.roadFactor / (hw ? CFG.hwy : CFG.urban) * 60;
+}
+
+/* Dispatch ranking */
+function scorePair(inc, a, h) {
+  const W = S.weights, hw = !!inc.hw, needs = needsOf(inc), now = Date.now();
+  const tS = estMin(pt(a), pt(inc.loc), hw), tH = estMin(pt(inc.loc), pt(h), hw);
+  let ok = 0, fr = 0, unconf = 0, miss = 0;
+  needs.forEach(n => {
+    const c = capState(h, n);
+    if (c.state === 'stale' || c.state === 'missing') unconf++;
+    else if (c.declared) { ok++; fr += c.state === 'fresh' ? 1 : 0.6; }
+    else miss++;
+  });
+  const resp = inc.resp[h.id], acc = acceptEst(h);
+  const accF = resp && resp.state === 'accepted' ? 1 : resp && resp.state === 'sent' && Date.now() - resp.sentAt > S.thr.ack * 1000 ? acc * 0.5 : acc;
+  const ageS = (now - a.lastGps) / 1000, ambF = (ageS <= 30 ? 1 : ageS <= 60 ? 0.6 : 0.25) * a.reliability;
+  const trustNote = h.trustScore != null ? ` · trust ${h.trustScore.toFixed(1)} (${h.trustTier})` : '';
+  const fs = [
+    ['Unit ETA to scene', W.response, clamp(1 - tS / 30), `${tS.toFixed(1)} min`],
+    ['Scene to hospital', W.onward, clamp(1 - tH / 30), `${tH.toFixed(1)} min`],
+    ['Required capabilities', W.cap, ok / needs.length, `${ok}/${needs.length} confirmed`],
+    ['Status freshness', W.fresh, fr / needs.length, `${unconf} unconfirmed`],
+    ['Acceptance history', W.accept, accF, `${(acc * 100).toFixed(0)}%${trustNote}`],
+    ['GPS reliability', W.amb, ambF, `${Math.round(ageS)}s old`]
+  ];
+  const sw = fs.reduce((s, f) => s + f[1], 0) || 1;
+  const factors = fs.map(f => ({ name: f[0], w: f[1], f: f[2], note: f[3], pts: f[1] * f[2] / sw * 100 }));
+  const pen = [];
+  if (miss) pen.push({ label: `Missing capability (${miss})`, pts: 25 * miss });
+  const unc = W.unc * (unconf * 5 + (ageS > 60 ? 8 : 0) + (inc.unconscious === 'unsure' ? 3 : 0));
+  if (unc > 0) pen.push({ label: 'Unconfirmed / stale data', pts: unc });
+  const score = clamp(factors.reduce((s, f) => s + f.pts, 0) - pen.reduce((s, p) => s + p.pts, 0), 0, 100);
+  const el = (now - inc.created) / 60000, total = el + tS + 8 + tH + 5;
+  const prob = 1 / (1 + Math.exp((total - CFG.target) / 5)) * (resp && resp.state === 'accepted' ? 1 : acc);
+  return { id: 'P' + Math.random().toString(36).slice(2, 7), ambId: a.id, hospId: h.id, tScene: tS, tHosp: tH, total, score, prob, factors, pen, accEst: acc, status: 'proposed' };
+}
+function computePlans(inc, excl) {
+  excl = excl || {}; const out = [], skipped = [];
+  Object.values(S.ambs).forEach(a => {
+    if (a.status !== 'available' || excl.amb === a.id) { skipped.push(`${a.id} (${a.status === 'available' ? 'assigned' : a.status})`); return; }
+    Object.values(S.hospitals).forEach(h => {
+      const r = inc.resp[h.id]; if (r && r.state === 'declined' || excl.hosp === h.id) return;
+      out.push(scorePair(inc, a, h));
+    });
+  });
+  Object.values(S.hospitals).forEach(h => {
+    const r = inc.resp[h.id]; if (r && r.state === 'declined' || excl.hosp === h.id) skipped.push(h.name + (r && r.state === 'declined' ? ' (declined)' : ' (primary)'));
+  });
+  out.sort((x, y) => y.score - x.score); return { list: out, skipped };
+}
+function topPlans(list) { const seen = {}, o = []; list.forEach(p => { if (!seen[p.hospId] && o.length < 3) { seen[p.hospId] = 1; o.push(p); } }); return o; }
+const planBy = p => `${A(p.ambId).id} to ${H(p.hospId).name}`;
+
+/* Incident actions */
+function createIncident(d, queued) {
+  const inc = {
+    id: 'INC-' + (100 + (++S.counter)), created: Date.now(), status: 'REPORTED',
+    loc: { lat: d.lat, lon: d.lon, acc: d.acc, src: d.src }, hw: d.hw || null,
+    victims: +d.victims || 1, unconscious: d.unconscious, vehicle: d.vehicle,
+    note: d.note || '', blocked: d.blocked || null, weak: d.weak || null, dir: d.dir || '',
+    claimedBy: null, verified: false, plans: [], activePlan: null, backup: null,
+    resp: {}, move: null, hand: { crew: false, hosp: false }, dupOf: null, merged: 0, skipped: [], confirming: false
+  };
+  S.incidents.unshift(inc);
+  log('reporter', `New report${queued ? ' (from queue)' : ''}: ${incText(inc)}, ${inc.victims} injured, unconscious: ${inc.unconscious}`, inc.id);
+  pushApi('/incidents', 'POST', { id: inc.id, latitude: d.lat, longitude: d.lon, highwayCode: d.hw && d.hw.code, highwayKm: d.hw && d.hw.km, victims: inc.victims, unconscious: inc.unconscious, vehicleType: inc.vehicle, note: inc.note });
+  myInc = inc.id; try { sessionStorage.setItem('gl_my', myInc); } catch (e) {}
+  if (!selInc || !INC(selInc) || !isOpen(INC(selInc))) selInc = inc.id;
+  return inc;
+}
+function duplicateOf(inc) {
+  return S.incidents.find(o => o.id !== inc.id && isOpen(o) && !o.dupOf && !inc.dupOf && hav(pt(o.loc), pt(inc.loc)) < 0.3 && Math.abs(o.created - inc.created) < 600000 && o.created <= inc.created);
+}
+function claimVerify(id) {
+  const i = INC(id); if (!i || i.status !== 'REPORTED') return;
+  i.claimedBy = 'Desk Operator'; i.verified = true; i.status = 'VERIFIED';
+  log('dispatcher', 'Incident claimed and verified', id);
+  pushApi(`/incidents/${encodeURIComponent(id)}/verify`, 'POST');
+  commit(); toast('Verified', 'ok');
+}
+function releaseAmb(a) {
+  a.status = a.status === 'unavailable' ? 'unavailable' : 'available';
+  a.assign = null; a.crew = a.status === 'unavailable' ? 'Unavailable' : 'Standby';
+  a.lat = a.base[0]; a.lon = a.base[1];
+}
+function falseAlarm(id) {
+  const i = INC(id); if (!i) return;
+  i.status = 'CANCELLED'; if (i.activePlan) releaseAmb(A(i.activePlan.ambId)); i.move = null;
+  log('dispatcher', 'Closed as false alarm', id); commit();
+}
+function mergeDup(id) {
+  const i = INC(id), o = duplicateOf(i); if (!o) return;
+  i.dupOf = o.id; i.status = 'CANCELLED'; o.merged++;
+  log('dispatcher', `Merged ${i.id} into ${o.id}`, o.id); commit(); toast('Merged duplicate', 'ok');
+}
+function runPlanning(id) {
+  const i = INC(id); if (!i || !['VERIFIED', 'PLANNED'].includes(i.status)) { toast('Verify the incident first'); return; }
+  const r = computePlans(i); i.plans = topPlans(r.list); i.skipped = r.skipped; i.status = 'PLANNED';
+  requestReconfirm(i);
+  log('system', `Ranked ${r.list.length} unit/hospital pairs. Top: ${i.plans[0] ? planBy(i.plans[0]) : 'none'}`, id);
+  pushApi(`/incidents/${encodeURIComponent(id)}/plan`, 'POST');
+  crSub = 'plans'; commit();
+  i.plans.forEach(p => { fetchRoute(pt(A(p.ambId)), pt(i.loc), !!i.hw); fetchRoute(pt(i.loc), pt(H(p.hospId)), !!i.hw); });
+}
+function rerank() { S.incidents.forEach(i => { if (i.status === 'PLANNED') { const r = computePlans(i); i.plans = topPlans(r.list); i.skipped = r.skipped; } }); }
+async function legsFor(i, ambId, hospId) {
+  const a = A(ambId), h = H(hospId), hw = !!i.hw;
+  return Promise.all([fetchRoute(pt(a), pt(i.loc), hw), fetchRoute(pt(i.loc), pt(h), hw)]);
+}
+async function confirmPlan(id, planId, auto) {
+  const i = INC(id); const p = i.plans.find(x => x.id === planId);
+  if (!p || i.confirming || i.activePlan) return;
+  const a = A(p.ambId); if (a.status !== 'available') { toast('Unit unavailable'); return; }
+  const ok = auto || await ask('Confirm dispatch', `<p><b>${esc(planBy(p))}</b></p><p class="small mute">Assigns unit ${a.id}, notifies hospital intake, and keeps a backup option ready.</p>`, 'Dispatch');
+  if (!ok || i.activePlan || a.status !== 'available') return;
+  i.confirming = true;
+  const legs = await legsFor(i, p.ambId, p.hospId); i.confirming = false; if (i.activePlan) return;
+  p.legs = legs; p.status = 'active'; i.activePlan = p; i.status = 'CONFIRMED'; i.confirmedAt = Date.now();
+  a.status = 'assigned'; a.assign = i.id; a.crew = 'Acknowledged';
+  i.resp[p.hospId] = { state: 'sent', sentAt: Date.now(), deliveredAt: null, by: null, at: null, mute: false };
+  i.move = { ambId: p.ambId, legs: [legs[0], legs[1]], leg: 0, dist: 0, phase: 'toScene', sceneUntil: 0, holdUntil: 0, delaySec: 0, baseTotal: legs[0].dur + legs[1].dur, started: false };
+  log('dispatcher', `Dispatched ${planBy(p)}`, id);
+  pushApi(`/incidents/${encodeURIComponent(id)}/confirm-plan`, 'POST', { ambulanceId: p.ambId, hospitalId: p.hospId });
+  await prepareBackup(i, 'Backup queued'); commit(); toast('Dispatched', 'ok');
+}
+async function prepareBackup(i, why) {
+  const ap = i.activePlan; if (!ap) return;
+  const r = computePlans(i, { amb: ap.ambId, hosp: ap.hospId }); const b = r.list[0];
+  if (!b) { i.backup = null; return; }
+  b.status = 'backup'; i.backup = b;
+  log('system', `${why}: ${planBy(b)}`, i.id);
+  try { b.legs = await legsFor(i, b.ambId, b.hospId); save(false); } catch (e) {}
+}
+function respondHospital(id, hid, state, reason, actor) {
+  const i = INC(id); const r = i.resp[hid]; if (!r || r.state === 'accepted' || r.state === 'declined') return;
+  r.state = state; r.at = Date.now(); r.by = actor || 'Intake desk'; r.reason = reason || '';
+  if (!r.deliveredAt) r.deliveredAt = Date.now();
+  log('hospital', `${H(hid).name}: ${state}${reason ? ' — ' + reason : ''}`, id);
+  pushApi(`/incidents/${encodeURIComponent(id)}/hospital-response`, 'POST', { hospitalId: hid, state, reason: r.reason });
+  if (state === 'declined' && i.activePlan && i.activePlan.hospId === hid) prepareBackup(i, 'Backup updated').then(() => commit());
+  commit();
+}
+async function approveSwitch(id, auto) {
+  const i = INC(id); if (!i.backup || !i.activePlan || i.switching) return;
+  const b = i.backup, o = i.activePlan, loaded = ['TRANSPORTING'].includes(i.status);
+  const ok = auto || await ask('Switch hospital', `<p>Replace <b>${esc(planBy(o))}</b> with <b>${esc(loaded ? A(o.ambId).id + ' to ' + H(b.hospId).name : planBy(b))}</b>?</p>`, 'Switch', 'pri');
+  if (!ok || i.activePlan !== o) return;
+  i.switching = true; const prev = i.status; i.status = 'SWITCHING';
+  log('dispatcher', `Switched to ${planBy(b)}`, id); save(true); renderAll();
+  o.status = 'superseded'; b.status = 'active'; (i.sup = i.sup || []).push(o);
+  if (loaded) {
+    b.ambId = o.ambId; const l = await fetchRoute(pt(A(o.ambId)), pt(H(b.hospId)), !!i.hw);
+    b.legs = [null, l]; i.move.legs = [null, l]; i.move.dist = 0; i.move.leg = 1; i.move.phase = 'toHosp'; i.move.baseTotal = l.dur; i.move.delaySec = 0; i.status = 'TRANSPORTING';
+  } else {
+    const na = A(b.ambId);
+    if (na.status !== 'available') { toast('Backup unit unavailable'); b.status = 'backup'; o.status = 'active'; i.status = prev; i.switching = false; commit(); return; }
+    releaseAmb(A(o.ambId));
+    const legs = b.legs && b.legs[0] ? b.legs : await legsFor(i, b.ambId, b.hospId);
+    b.legs = legs; na.status = 'assigned'; na.assign = i.id; na.crew = 'En route';
+    i.move = { ambId: b.ambId, legs: [legs[0], legs[1]], leg: 0, dist: 0, phase: 'toScene', sceneUntil: 0, holdUntil: 0, delaySec: 0, baseTotal: legs[0].dur + legs[1].dur, started: true };
+    i.status = 'DISPATCHED';
+  }
+  i.activePlan = b; i.backup = null; i.hand = { crew: false, hosp: false };
+  if (!i.resp[b.hospId] || i.resp[b.hospId].state === 'sent') i.resp[b.hospId] = { state: 'sent', sentAt: Date.now(), deliveredAt: null, by: null, at: null, mute: false };
+  pushApi(`/incidents/${encodeURIComponent(id)}/switch-backup`, 'POST', { hospitalId: b.hospId, ambulanceId: b.ambId });
+  i.switching = false; await prepareBackup(i, 'Backup queued'); commit(); toast('Switched', 'ok');
+}
+function closeIncident(id) {
+  const i = INC(id); if (!i || i.status !== 'HANDED_OVER') { toast('Complete handover first'); return; }
+  i.status = 'CLOSED'; if (i.activePlan) releaseAmb(A(i.activePlan.ambId));
+  log('dispatcher', 'Incident closed', id); pushApi(`/incidents/${encodeURIComponent(id)}/close`, 'POST'); commit();
+}
+
+const mult = () => S.speed;
+function startRun(i, msg) { const m = i.move; if (!m || m.started) return; m.started = true; i.status = 'DISPATCHED'; A(m.ambId).crew = 'En route'; log('crew', `${m.ambId}: ${msg || 'En route'}`, i.id); }
+function tickMove(i, dt) {
+  const m = i.move; if (!m || !i.activePlan) return false;
+  const a = A(m.ambId), now = Date.now(); let ch = false;
+  if (!m.started) { if (i.status === 'CONFIRMED' && now - i.confirmedAt > 3000 && S.autoHosp) startRun(i, 'En route to scene'); else return false; }
+  if (a.status === 'unavailable' || m.phase === 'arrived' || m.phase === 'done') return false;
+  if (m.phase === 'onScene') {
+    if (now >= m.sceneUntil) { m.phase = 'toHosp'; m.leg = 1; m.dist = 0; i.status = 'TRANSPORTING'; a.crew = 'Transporting'; log('crew', `${a.id}: departing for ${H(i.activePlan.hospId).name}`, i.id); ch = true; }
+    return ch;
+  }
+  if (m.holdUntil > now) return false;
+  const leg = m.legs[m.leg]; if (!leg) return false; m.dist += leg.len / leg.dur * dt * mult();
+  if (m.dist >= leg.len) {
+    m.dist = leg.len;
+    if (m.leg === 0) { m.phase = 'onScene'; m.sceneUntil = now + CFG.sceneWait; i.status = 'ON_SCENE'; a.crew = 'On scene'; log('crew', `${a.id}: on scene`, i.id); ch = true; }
+    else { m.phase = 'arrived'; a.crew = 'At hospital'; log('crew', `${a.id}: arrived at ${H(i.activePlan.hospId).name}`, i.id); ch = true; }
+  }
+  const p = posAt(leg, m.dist); if (a.gpsSrc !== 'device') { a.lat = p[0]; a.lon = p[1]; }
+  return ch;
+}
+function etaInfo(i) {
+  const m = i.move; if (!m || !i.activePlan) return null; const now = Date.now(), M = mult(); let real = 0, wait = 0;
+  if (m.phase === 'toScene') { const l = m.legs[0]; real = (l.len - m.dist) / l.len * l.dur + m.legs[1].dur; wait = CFG.sceneWait / 1000; }
+  else if (m.phase === 'onScene') { real = m.legs[1].dur; wait = Math.max(0, (m.sceneUntil - now) / 1000); }
+  else if (m.phase === 'toHosp') { const l = m.legs[1]; real = (l.len - m.dist) / l.len * l.dur; }
+  else return { demo: 0, realMin: 0, arrived: true };
+  const hold = Math.max(0, (m.holdUntil - now) / 1000);
+  return { demo: real / M + wait + hold, realMin: real / 60 + hold * M / 60, arrived: false };
+}
+function etaText(i) { const e = etaInfo(i); if (!e) return 'Pending dispatch'; if (e.arrived) return 'Arrived'; return `${mmss(e.demo)} (${e.realMin.toFixed(1)} min at ${mult()}x)`; }
+async function crewHandover(i) {
+  const m = i.move; if (!m || m.phase !== 'arrived') { toast('Unit has not arrived yet'); return; } if (i.hand.crew) return;
+  if (!await ask('Confirm handover', '<p>Confirm patient transfer to ER staff.</p>', 'Confirm')) return;
+  i.hand.crew = true; log('crew', 'Handover confirmed by crew', i.id); finishHand(i); commit();
+}
+function hospHandover(i) {
+  const m = i.move; if (!m || m.phase !== 'arrived') { toast('Unit has not arrived yet'); return; }
+  i.hand.hosp = true; log('hospital', 'Handover confirmed by ER', i.id); finishHand(i); commit();
+}
+function finishHand(i) {
+  if (i.hand.crew && i.hand.hosp) {
+    i.status = 'HANDED_OVER'; i.move.phase = 'done'; A(i.move.ambId).crew = 'Handed over';
+    log('system', `Handover complete (${((Date.now() - i.created) / 1000).toFixed(0)}s total)`, i.id);
+    pushApi(`/incidents/${encodeURIComponent(i.id)}/handover`, 'POST');
+  }
+}
+
+/* Alerts */
+function evaluate(i) {
+  const out = {}, T = S.thr, now = Date.now(), ap = i.activePlan;
+  if (!isOpen(i) || ['HANDED_OVER'].includes(i.status)) return out;
+  const add = (k, sev, rule, title, evidence, next) => out[k] = { rule, sev, title, evidence, next, incId: i.id };
+  if (ap) {
+    const h = H(ap.hospId), a = A(ap.ambId), r = i.resp[ap.hospId], m = i.move;
+    if (r && r.state === 'declined') add('decline:' + i.id + h.id, 'critical', 'Hospital declined', `${h.name} declined`, `Reason: ${r.reason || 'none'} (${tm(r.at)})`, 'Switch to backup hospital.');
+    if (r && r.state === 'sent' && now - r.sentAt > T.ack * 1000) add('ack:' + i.id + h.id, 'warning', 'No acknowledgement', `${h.name} not responding`, `No reply for >${T.ack}s`, 'Call intake desk or switch hospital.');
+    if (a.status === 'unavailable') add('unavail:' + i.id + a.id, 'critical', 'Unit unavailable', `${a.id} unavailable`, `Status: ${a.crew}`, 'Assign backup unit.');
+    else if (m && m.started && ['toScene', 'onScene', 'toHosp'].includes(m.phase) && now - a.lastGps > T.gps * 1000) add('gps:' + i.id + a.id, 'warning', 'GPS delayed', `${a.id} telemetry delayed`, `Last fix ${tm(a.lastGps)}`, 'Radio crew for position.');
+    const bad = needsOf(i).filter(n => { const c = capState(h, n); return c.state === 'stale' || c.state === 'missing' || !c.declared; });
+    if (bad.length) add('stale:' + i.id + h.id + bad.join(), 'warning', 'Unconfirmed readiness', `${h.name} status stale`, `Needs: ${bad.map(capName).join(', ')}`, 'Confirm availability or switch.');
+    if (m && m.baseTotal && m.delaySec / m.baseTotal * 100 > T.eta) add('eta:' + i.id + Math.round(m.delaySec), 'warning', 'Route delay', `ETA increased`, `+${(m.delaySec / 60).toFixed(0)} min`, 'Check backup option.');
+  }
+  if (i.unconscious === 'unsure' && i.status !== 'REPORTED') add('unk:' + i.id, 'info', 'Unconfirmed triage', 'Consciousness unknown', 'Marked not sure by caller', 'Verify on scene.');
+  if (i.status === 'REPORTED' && now - i.created > T.owner * 1000) add('own:' + i.id, 'warning', 'Unclaimed report', `${i.id} unclaimed`, `Waiting >${T.owner}s`, 'Verify and claim.');
+  return out;
+}
+function pulse() {
+  let ch = false; const cur = {}; S.incidents.forEach(i => Object.assign(cur, evaluate(i)));
+  Object.keys(cur).forEach(k => {
+    if (!S.alerts.some(a => a.key === k) && !S.suppressed[k]) {
+      const c = cur[k];
+      S.alerts.unshift({ id: 'AL' + Date.now() + Math.random().toString(36).slice(2, 4), key: k, ...c, since: Date.now(), ack: false, resolved: false });
+      log('system', `Alert: ${c.title}`, c.incId); ch = true;
+      if (['Hospital declined', 'No acknowledgement', 'Unit unavailable', 'Unconfirmed readiness', 'Route delay'].includes(c.rule)) {
+        const i = INC(c.incId); if (i && i.activePlan) prepareBackup(i, 'Backup updated').then(() => commit());
+      }
+    }
+  });
+  S.alerts.forEach(a => {
+    if (!a.resolved && !cur[a.key]) { a.resolved = true; a.auto = true; a.resolvedAt = Date.now(); ch = true; }
+  });
+  Object.keys(S.suppressed).forEach(k => { if (!cur[k]) delete S.suppressed[k]; });
+  return ch;
+}
+const openAlerts = () => S.alerts.filter(a => !a.resolved);
+function failureOf(i) {
+  if (!i || !i.activePlan) return null;
+  return S.alerts.find(a => !a.resolved && a.incId === i.id && ['Hospital declined', 'No acknowledgement', 'Unit unavailable', 'Unconfirmed readiness', 'Route delay'].includes(a.rule)) || null;
+}
+function autoHospitals() {
+  let ch = false; if (!S.autoHosp) return false; const now = Date.now();
+  S.incidents.forEach(i => {
+    if (!isOpen(i)) return;
+    Object.keys(i.resp).forEach(hid => {
+      const r = i.resp[hid]; if (r.state !== 'sent' || r.mute) return;
+      const h = H(hid), age = now - r.sentAt;
+      if (!r.deliveredAt && age > 2000) { r.deliveredAt = now; ch = true; }
+      if (h.behavior === 'normal' && age > 6000) { respondHospital(i.id, hid, 'accepted', '', 'ER Desk'); ch = true; }
+      else if (h.behavior === 'decline' && age > 8000) { respondHospital(i.id, hid, 'declined', 'No trauma bay free', 'ER Desk'); ch = true; }
+    });
+  });
+  return ch;
+}
+function needsOpAction(i) {
+  if (!isOpen(i)) return false;
+  return ['REPORTED', 'VERIFIED', 'PLANNED', 'HANDED_OVER'].includes(i.status) || !!failureOf(i);
+}
+function nextActionFor(i) {
+  if (!isOpen(i)) return i.status === 'CLOSED' ? 'Closed' : 'Cancelled';
+  if (failureOf(i)) return 'Switch to backup hospital';
+  if (i.status === 'REPORTED') return 'Verify & claim report';
+  if (i.status === 'VERIFIED') return 'Find matching hospitals';
+  if (i.status === 'PLANNED') return 'Confirm dispatch option';
+  if (i.status === 'HANDED_OVER') return 'Close incident';
+  const r = i.activePlan && i.resp[i.activePlan.hospId];
+  if (r && r.state === 'sent') return 'Waiting on hospital reply';
+  if (i.move && i.move.phase === 'arrived') return 'Waiting on handover';
+  return 'Unit active — track on map';
+}
+function stepper(i) {
+  let idx = FLOW.indexOf(i.status); if (i.status === 'SWITCHING') idx = 4;
+  return `<div class="stepper">${FLOW.map((s, k) => `<div class="step ${idx > k ? 'done' : idx === k ? 'cur' : ''}"><i></i>${s.replace('_', ' ')}</div>`).join('')}</div>`;
+}
+function respChips(i, hid) {
+  const r = i.resp[hid]; if (!r) return '<span class="chip c-neu">Not sent</span>';
+  let h = `<span class="chip c-neu plain">Sent ${tm(r.sentAt)}</span>`;
+  h += r.state === 'accepted' ? `<span class="chip c-ok">Accepted ${tm(r.at)}</span>`
+    : r.state === 'declined' ? `<span class="chip c-crit">Declined ${tm(r.at)}</span>`
+      : Date.now() - r.sentAt > S.thr.ack * 1000 ? '<span class="chip c-warn">No reply</span>' : '<span class="chip c-neu">Pending</span>';
+  return h + (r.infoReq ? '<span class="chip c-neu">Info requested</span>' : '');
+}
+
+/* Views */
+const VIEWMAP = { reporter: 'reporter', control: 'control', hospital: 'hospital', ambulance: 'ambulance' };
+function renderAll() {
+  const n = openAlerts().length, b = $('#alert-badge'); b.style.display = n ? 'inline-flex' : 'none'; b.textContent = n;
+  if (curView === 'reporter') renderReporter();
+  else if (curView === 'control') renderControl();
+  else if (curView === 'hospital') renderHospital();
+  else renderAmbulance();
+  if (VIEWMAP[curView]) drawMap(VIEWMAP[curView]);
+  liveFill();
+}
+function showView(v) {
+  curView = v;
+  $$('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === v)));
+  renderAll(); refreshMaps();
+  [200, 500].forEach(ms => setTimeout(() => { refreshMaps(); if (VIEWMAP[curView]) drawMap(VIEWMAP[curView]); }, ms));
+}
+function liveFill() {
+  const now = Date.now();
+  $$('[data-live]').forEach(e => {
+    const k = e.dataset.live, id = e.dataset.id; let t = '';
+    if (k === 'eta') { const i = INC(id); t = i ? etaText(i) : ''; }
+    else if (k === 'gpsage') { t = Math.round((now - A(id).lastGps) / 1000) + 's ago'; }
+    else if (k === 'gpsnext') { t = Math.max(0, Math.ceil((nextGpsAt - now) / 1000)) + 's'; }
+    else if (k === 'since') { t = mmss((now - (+id)) / 1000); }
+    else if (k === 'hage') { const i = INC(id); t = i ? mmss((now - i.created) / 1000) : ''; }
+    if (e.textContent !== t) e.textContent = t;
+  });
+  $('#clock').textContent = new Date().toLocaleTimeString('en-GB');
+}
+function liveUpdate() { liveFill(); if (VIEWMAP[curView]) drawMap(VIEWMAP[curView]); }
+
+/* Reporter */
+function setRepLoc(lat, lon, acc, src) {
+  const R = CFG.region;
+  if (lat < R.latMin || lat > R.latMax || lon < R.lonMin || lon > R.lonMax) { $('#rep-loc-msg').textContent = 'Selected point is outside Pune. Tap inside the city or pick a preset.'; return false; }
+  repLoc = { lat, lon, acc, src }; myInc = null; try { sessionStorage.removeItem('gl_my'); } catch (e) {}
+  $('#rep-loc-msg').textContent = `Pinned: ${lat.toFixed(4)}, ${lon.toFixed(4)} (${src}). Drag marker to adjust.`;
+  $('#step-hw').hidden = false;
+  const mv = ensureMap('reporter'); if (mv) { try { mv.map.setView([lat, lon], 15); } catch (e) {} }
+  drawMap('reporter'); updateChain(); renderReporter(); return true;
+}
+function drawRepExtras(mv) {
+  if (repLoc && repMk) repMk.setLatLng([repLoc.lat, repLoc.lon]);
+  if (repAcc) { mv.map.removeLayer(repAcc); repAcc = null; } if (repDot) { mv.map.removeLayer(repDot); repDot = null; }
+  if (repLoc && repLoc.src === 'GPS') {
+    repDot = L.marker([repLoc.lat, repLoc.lon], { icon: ic('', `<div class="mk-user"></div>`, 14, 14), interactive: false }).addTo(mv.map);
+    if (repLoc.acc) repAcc = L.circle([repLoc.lat, repLoc.lon], { radius: repLoc.acc, color: '#0E7A55', weight: 1, fillOpacity: 0.08 }).addTo(mv.map);
+  }
+}
+function updateChain() {
+  const hw = HWS.find(h => h[0] === $('#f-hw').value); if (!hw || !repLoc) return;
+  $('#chain-text').textContent = `${hw[0]} · km ${$('#f-km').value || '?'}`;
+}
+function formData() {
+  const d = { lat: repLoc.lat, lon: repLoc.lon, acc: repLoc.acc, src: repLoc.src === 'GPS' ? 'GPS' : repLoc.src === 'manual' ? 'pin' : 'demo', victims: +$('#f-vic').value || 1, unconscious: $('#f-unc').value, vehicle: $('#f-veh').value, note: $('#f-note').value.trim() };
+  if (repHw) { d.hw = { code: $('#f-hw').value, km: +$('#f-km').value || 0 }; d.dir = $('#f-dir').value; d.blocked = $('#f-block').value; d.weak = $('#f-weaksig').value; }
+  return d;
+}
+const smsText = d => `GL ACC ${d.hw ? d.hw.code.replace(' ', '') + ' KM' + d.hw.km : d.lat.toFixed(4) + ',' + d.lon.toFixed(4)} V${d.victims} U${d.unconscious === 'yes' ? 1 : d.unconscious === 'unsure' ? 9 : 0}`;
+const isOffline = () => !navigator.onLine || $('#chk-weak').checked;
+function submitReport() {
+  if (!repLoc) { toast('Select a location first'); return; }
+  const d = formData();
+  if (isOffline()) { S.queue.push(d); save(true); toast('Queued offline'); renderReporter(); return; }
+  const i = createIncident(d); const dup = duplicateOf(i);
+  if (dup) log('system', `Possible duplicate of ${dup.id}`, i.id);
+  repLoc = null; $('#rep-form').hidden = true; $('#step-hw').hidden = true; commit(); toast('Report submitted', 'ok');
+}
+function flushQueue() {
+  if (!S.queue.length) return; if (isOffline()) { toast('Still offline'); return; }
+  const q = S.queue.splice(0); q.forEach(d => createIncident(d, true));
+  repLoc = null; $('#rep-form').hidden = true; $('#step-hw').hidden = true; commit(); toast(`Sent ${q.length} queued report(s)`, 'ok');
+}
+function renderReporter() {
+  const q = $('#rep-queue'); q.hidden = !S.queue.length;
+  if (S.queue.length) q.innerHTML = `<h2>Offline queue (${S.queue.length})</h2><p class="small mute">Waiting for connection.</p><div class="row"><button class="btn pri sm" data-act="retry">Retry now</button><button class="btn sm" data-act="sms">SMS fallback</button></div>`;
+  const i = myInc && INC(myInc), t = $('#rep-track');
+  if (!i) { t.innerHTML = `<h2>Status</h2><div class="empty">No active report.</div>`; return; }
+  const idx = FLOW.indexOf(i.status), r = i.activePlan && i.resp[i.activePlan.hospId];
+  const steps = [['Reported', true], ['Verified', i.verified], ['Assigned', !!i.activePlan], ['Hospital OK', !!(r && r.state === 'accepted')], ['En route', idx >= 4 || i.status === 'SWITCHING'], ['Handover', idx >= 7]];
+  let cur = steps.findIndex(s => !s[1]); if (cur < 0) cur = 99;
+  t.innerHTML = `<div class="row"><h2 style="margin:0" class="mono">${i.id}</h2>${chip(i.status)}</div><p class="small mute" style="margin-top:6px">${esc(incText(i))}</p>
+    <div class="stepper">${steps.map((s, k) => `<div class="step ${s[1] ? 'done' : k === cur ? 'cur' : ''}"><i></i>${s[0]}</div>`).join('')}</div>
+    ${i.move && i.activePlan ? `<p class="small">ETA: <b class="mono" data-live="eta" data-id="${i.id}"></b></p>` : ''}`;
+}
+
+/* Control room */
+function renderControl() {
+  const all = S.incidents, openList = all.filter(isOpen), actList = all.filter(needsOpAction);
+  const availAmb = Object.values(S.ambs).filter(a => a.status === 'available').length;
+  const openAl = openAlerts();
+
+  $('#cr-kpis').innerHTML = `
+    <button class="kpi-card" data-act="qfilter" data-f="open"><div class="kpi-label">Open incidents</div><div class="kpi-val">${openList.length}</div><div class="kpi-sub">${all.length} total</div></button>
+    <button class="kpi-card ${actList.length ? 'warn-on' : ''}" data-act="qfilter" data-f="action"><div class="kpi-label">Action required</div><div class="kpi-val">${actList.length}</div><div class="kpi-sub">Verify, assign, or switch</div></button>
+    <button class="kpi-card" data-act="crsub" data-s="overview"><div class="kpi-label">Units available</div><div class="kpi-val">${availAmb}/5</div><div class="kpi-sub">Pune fleet</div></button>
+    <button class="kpi-card ${openAl.length ? 'alert-on' : ''}" data-act="crsub" data-s="alerts"><div class="kpi-label">Open alerts</div><div class="kpi-val">${openAl.length}</div><div class="kpi-sub">${openAl.filter(a => a.sev === 'critical').length} critical</div></button>`;
+
+  const q = crSearch.trim().toLowerCase();
+  const base = crFilter === 'all' ? all : crFilter === 'action' ? actList : openList;
+  const shown = q ? base.filter(i => (i.id + ' ' + i.status + ' ' + incText(i) + ' ' + (i.note || '')).toLowerCase().includes(q)) : base;
+  $('#cr-qcount').textContent = `${shown.length} shown`;
+  $$('.fpill').forEach(b => b.classList.toggle('on', b.dataset.f === crFilter));
+  if (selInc && !INC(selInc)) selInc = null;
+  if (!selInc && shown.length) selInc = shown[0].id;
+  else if (!selInc && all.length) selInc = (openList[0] || all[0]).id;
+
+  $('#cr-queue').innerHTML = shown.length ? shown.map(i => {
+    const d = isOpen(i) && !i.dupOf ? duplicateOf(i) : null, na = needsOpAction(i);
+    return `<div class="inc ${i.id === selInc ? 'sel' : ''} ${na ? 'act' : ''}" data-act="sel" data-id="${i.id}" tabindex="0" role="button">
+      <div class="row"><b class="mono">${i.id}</b>${chip(i.status)}<span class="sp"></span><span class="mono small mute" data-live="hage" data-id="${i.id}"></span></div>
+      <div class="small mute" style="margin-top:3px">${esc(incText(i))}</div>
+      <div class="small" style="margin-top:2px">${i.victims} injured · ${esc(i.unconscious === 'yes' ? 'unconscious' : i.unconscious === 'unsure' ? 'unknown status' : 'conscious')}</div>
+      <div class="small" style="margin-top:3px;color:${na ? '#982B21' : '#5C6570'};font-weight:${na ? 600 : 400}">Next: ${esc(nextActionFor(i))}</div>
+      ${d ? `<div class="chip c-warn" style="margin-top:4px">Possible duplicate of ${d.id}</div>` : ''}
+    </div>`;
+  }).join('') : `<div class="empty">${all.length ? 'No matching incidents.' : 'No open incidents.'}</div>`;
+
+  const i = selInc && INC(selInc);
+  const f = i && failureOf(i);
+  $('#cr-banner').innerHTML = f && isOpen(i)
+    ? `<div class="banner" role="alert"><b>${esc(f.title)}</b><div class="small">${esc(f.evidence)}</div><div class="small" style="margin:6px 0">${i.backup ? `Backup ready: <b>${esc(planBy(i.backup))}</b> (score ${i.backup.score.toFixed(0)})` : 'No alternate hospital available.'}</div><button class="btn bad sm" data-act="switch" data-id="${i.id}" ${i.backup ? '' : 'disabled'}>Switch hospital</button></div>`
+    : '';
+
+  const planCount = i ? (i.activePlan ? (i.backup ? 2 : 1) : i.plans.length) : 0;
+  const tlRows = tlScope === 'sel' && i ? S.timeline.filter(e => !e.inc || e.inc === i.id) : S.timeline;
+
+  $('#cr-subtabs').innerHTML = `
+    <button class="subtab ${crSub === 'overview' ? 'on' : ''}" data-act="crsub" data-s="overview">Details</button>
+    <button class="subtab ${crSub === 'plans' ? 'on' : ''}" data-act="crsub" data-s="plans">Hospital Match <span class="ct">${planCount}</span></button>
+    <button class="subtab ${crSub === 'alerts' ? 'on' : ''}" data-act="crsub" data-s="alerts">Alerts <span class="ct ${openAl.length ? 'hot' : ''}">${openAl.length}</span></button>
+    <button class="subtab ${crSub === 'timeline' ? 'on' : ''}" data-act="crsub" data-s="timeline">Log <span class="ct">${tlRows.length}</span></button>
+    <button class="subtab ${crSub === 'trust' ? 'on' : ''}" data-act="crsub" data-s="trust">Trust Scores</button>`;
+
+  const panel = $('#cr-panel');
+  if (crSub === 'overview') renderCrOverview(panel, i);
+  else if (crSub === 'plans') renderCrPlans(panel, i);
+  else if (crSub === 'alerts') renderCrAlerts(panel, openAl);
+  else if (crSub === 'timeline') renderCrTimeline(panel, tlRows);
+  else renderCrTrust(panel);
+}
+function renderCrOverview(panel, i) {
+  if (!i) { panel.innerHTML = '<div class="empty">Select an incident from the left queue or submit a report in the Reporter tab.</div>'; return; }
+  const ap = i.activePlan, dup = isOpen(i) ? duplicateOf(i) : null, st = i.status;
+  panel.innerHTML = `
+    <div class="row"><h2 class="mono" style="margin:0">${i.id}</h2>${chip(st)}${i.verified ? '<span class="chip c-ok">Verified</span>' : '<span class="chip c-warn">Unverified</span>'}<span class="sp"></span><span class="small mute">Owner: ${esc(i.claimedBy || 'Unassigned')}</span></div>
+    ${stepper(i)}
+    <div class="next-line"><b>Next:</b> ${esc(nextActionFor(i))}</div>
+    <div class="row" style="margin-bottom:12px">
+      ${st === 'REPORTED' ? `<button class="btn pri" data-act="claim" data-id="${i.id}">Verify &amp; Claim</button>` : ''}
+      ${['VERIFIED', 'PLANNED'].includes(st) ? `<button class="btn pri" data-act="rg" data-id="${i.id}">${st === 'PLANNED' ? 'Refresh matches' : 'Find hospitals'}</button>` : ''}
+      ${st === 'PLANNED' ? `<button class="btn" data-act="crsub" data-s="plans">View ${i.plans.length} options</button>` : ''}
+      ${ap && isOpen(i) && st !== 'HANDED_OVER' ? `<button class="btn" data-act="switch" data-id="${i.id}" ${i.backup ? '' : 'disabled'}>Switch hospital</button>` : ''}
+      ${st === 'HANDED_OVER' ? `<button class="btn ok" data-act="close" data-id="${i.id}">Close incident</button>` : ''}
+      ${['REPORTED', 'VERIFIED', 'PLANNED'].includes(st) ? `<button class="btn" data-act="fa" data-id="${i.id}">False alarm</button>` : ''}
+    </div>
+    ${dup ? `<div class="banner" style="padding:10px">Possible duplicate of <b class="mono">${dup.id}</b> <button class="btn sm" style="margin-left:8px" data-act="merge" data-id="${i.id}">Merge</button></div>` : ''}
+    <div class="g2">
+      <div class="plan">
+        <h3>Report</h3>
+        <div class="kv">
+          <span>Location</span><span class="mono">${esc(incText(i))}</span>
+          <span>Injured</span><span>${i.victims} · unconscious: ${esc(i.unconscious)}</span>
+          <span>Vehicle</span><span>${esc(i.vehicle)}</span>
+          <span>Required</span><span>${needsOf(i).map(capName).join(', ')}</span>
+          ${i.note ? `<span>Notes</span><span>${esc(i.note)}</span>` : ''}
+        </div>
+      </div>
+      <div class="plan">
+        <h3>Assignment</h3>
+        ${ap ? `<div class="b" style="margin-bottom:6px">${A(ap.ambId).id} to ${esc(H(ap.hospId).name)}</div>
+          <div class="row" style="margin-bottom:6px">${respChips(i, ap.hospId)}</div>
+          <div class="small">ETA: <b class="mono" data-live="eta" data-id="${i.id}"></b></div>
+          <div class="small mute" style="margin-top:4px">Handover — crew: ${i.hand.crew ? 'confirmed' : 'pending'} · ER: ${i.hand.hosp ? 'confirmed' : 'pending'}</div>`
+        : '<div class="small mute">Not assigned yet.</div>'}
+      </div>
+    </div>`;
+}
+function planCard(i, p, role, rank) {
+  const a = A(p.ambId), h = H(p.hospId);
+  const cls = role === 'active' ? 'active' : role === 'backup' ? 'backup' : role === 'sup' ? 'sup' : '';
+  const tag = role === 'active' ? '<span class="chip c-ok">Active</span>'
+    : role === 'backup' ? '<span class="chip c-neu">Backup</span>'
+      : role === 'sup' ? '<span class="chip c-neu">Replaced</span>' : '<span class="chip c-warn">Candidate</span>';
+  return `<div class="plan ${cls}">
+    <div class="row"><b>${rank ? rank + '. ' : ''}${a.id} — ${esc(h.name)}</b></div>
+    <div class="row" style="margin:6px 0">${tag}<span class="chip plain mono">Score ${p.score.toFixed(0)}</span><span class="chip plain mono ${h.trustScore >= 80 ? 'c-ok' : 'c-neu'}">Trust ${h.trustScore.toFixed(1)}</span></div>
+    <div class="kv"><span>Unit ETA</span><span class="mono">${p.tScene.toFixed(1)} min</span><span>To hospital</span><span class="mono">${p.tHosp.toFixed(1)} min</span><span>Total est.</span><span class="mono">${p.total.toFixed(1)} min</span><span>40-min target</span><span class="mono"><b>${(p.prob * 100).toFixed(0)}%</b></span></div>
+    <details data-why="${p.id}" ${openWhy[p.id] ? 'open' : ''} style="margin:6px 0"><summary>Score breakdown</summary><table><tr><th>Factor</th><th>Pts</th></tr>${p.factors.map(f => `<tr><td>${f.name}<br><span class="mute small">${esc(f.note)}</span></td><td class="mono">+${f.pts.toFixed(1)}</td></tr>`).join('')}${p.pen.map(x => `<tr><td>${esc(x.label)}</td><td class="mono" style="color:#B42318">−${x.pts.toFixed(1)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="mono"><b>${p.score.toFixed(1)}</b></td></tr></table></details>
+    ${role === 'prop' ? `<button class="btn pri sm" data-act="confirm" data-id="${i.id}" data-p="${p.id}">Dispatch</button>` : ''}
+  </div>`;
+}
+function renderCrPlans(panel, i) {
+  if (!i) { panel.innerHTML = '<div class="empty">Select an incident first.</div>'; return; }
+  let body = '';
+  if (i.activePlan) {
+    body = `<div class="plan-grid">${planCard(i, i.activePlan, 'active')}${i.backup ? planCard(i, i.backup, 'backup') : '<div class="empty">No alternate hospital available.</div>'}${(i.sup || []).map(p => planCard(i, p, 'sup')).join('')}</div>`;
+  } else if (i.plans.length) {
+    body = `<div class="plan-grid">${i.plans.map((p, k) => planCard(i, p, 'prop', k + 1)).join('')}</div>`;
+    if (i.skipped && i.skipped.length) body += `<p class="small mute" style="margin-top:8px">Excluded: ${esc(i.skipped.join('; '))}</p>`;
+  } else {
+    body = `<div class="empty">Verify ${i.id} and click "Find hospitals" to rank available pairs.</div>`;
+  }
+  const WN = { response: 'Unit ETA', onward: 'Hospital ETA', cap: 'Capabilities', fresh: 'Freshness', accept: 'Acceptance', amb: 'GPS quality', unc: 'Uncertainty penalty' };
+  panel.innerHTML = `${body}<details style="margin-top:12px"><summary>Ranking weights</summary><div class="g2">${Object.keys(WN).map(k => `<div><label for="w-${k}">${WN[k]}: <span class="mono" id="wv-${k}">${S.weights[k]}</span></label><input id="w-${k}" type="range" data-w="${k}" min="0" max="${k === 'unc' ? 2 : 40}" step="${k === 'unc' ? 0.1 : 1}" value="${S.weights[k]}"></div>`).join('')}</div></details>`;
+}
+function renderCrAlerts(panel, openAl) {
+  const done = S.alerts.filter(a => a.resolved).slice(0, 8), list = openAl.concat(done).slice(0, 25);
+  const TN = { ack: ['Hospital reply timeout (s)', 10, 300], gps: ['GPS timeout (s)', 10, 120], eta: ['ETA increase (%)', 5, 100], owner: ['Unclaimed timeout (s)', 10, 300] };
+  panel.innerHTML = `
+    <div class="row" style="margin-bottom:8px"><b class="small">${openAl.length} active</b><span class="sp"></span>${openAl.filter(a => !a.ack).length >= 2 ? '<button class="btn sm" data-act="ackAll">Acknowledge all</button>' : ''}</div>
+    ${list.length ? list.map(a => `<div class="alert ${a.sev} ${a.resolved ? 'done' : ''}"><div class="row"><b>${esc(a.title)}</b><span class="chip ${a.sev === 'critical' ? 'c-crit' : a.sev === 'warning' ? 'c-warn' : 'c-neu'}">${a.sev}</span>${a.resolved ? '<span class="chip c-ok">resolved</span>' : a.ack ? '<span class="chip c-neu">acked</span>' : ''}<span class="sp"></span><span class="mono small mute" data-live="since" data-id="${a.since}"></span></div>
+      <div class="small" style="margin-top:4px"><span class="mono">${a.incId}</span> · ${esc(a.evidence)}<br>${esc(a.next)}</div>
+      ${a.resolved ? '' : `<div class="row" style="margin-top:6px"><button class="btn sm" data-act="ackA" data-id="${a.id}">Acknowledge</button><button class="btn sm" data-act="resA" data-id="${a.id}">Resolve</button><button class="btn sm" data-act="openbk" data-id="${a.incId}">Switch hospital</button></div>`}</div>`).join('') : '<div class="empty">No active alerts.</div>'}
+    <details style="margin-top:10px"><summary>Alert thresholds</summary><div class="g2">${Object.keys(TN).map(k => `<div><label for="t-${k}">${TN[k][0]}: <span class="mono" id="tv-${k}">${S.thr[k]}</span></label><input id="t-${k}" type="range" data-thr="${k}" min="${TN[k][1]}" max="${TN[k][2]}" value="${S.thr[k]}"></div>`).join('')}</div></details>`;
+}
+function renderCrTimeline(panel, rows) {
+  panel.innerHTML = `
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn sm ${tlScope === 'sel' ? 'pri' : ''}" data-act="tlscope" data-s="sel">Selected</button>
+      <button class="btn sm ${tlScope === 'all' ? 'pri' : ''}" data-act="tlscope" data-s="all">All</button>
+      <span class="sp"></span>
+      <button class="btn sm" data-act="exjson">JSON</button>
+      <button class="btn sm" data-act="excsv">CSV</button>
+    </div>
+    <div class="tl">${rows.slice(-150).reverse().map(e => `<div><span class="mono mute">${tm(e.t)}</span> <b>${esc(e.actor)}</b> ${e.inc ? '<span class="mono small mute">[' + e.inc + ']</span>' : ''} ${esc(e.text)}</div>`).join('') || '<div class="mute" style="padding:10px">No log entries.</div>'}</div>`;
+}
+function renderCrTrust(panel) {
+  const hs = Object.values(S.hospitals).sort((a, b) => (b.trustScore || 0) - (a.trustScore || 0));
+  panel.innerHTML = `<p class="small mute" style="margin-bottom:8px">Historical reliability from <span class="mono">data/hospital_history.csv</span> (240 synthetic cases, weighted acceptance, acknowledgement time, freshness, and handover completion).</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Hospital</th><th>Cases</th><th>Accept</th><th>Avg ack</th><th>Fresh</th><th>Score</th><th>Tier</th></tr></thead><tbody>
+    ${hs.map(h => {
+      const td = TRUST_DATA[h.id] || {};
+      return `<tr><td><b>${esc(h.name)}</b></td><td class="mono">${td.cases || 40}</td><td class="mono">${td.acc != null ? td.acc.toFixed(1) + '%' : '—'}</td><td class="mono">${td.ack != null ? td.ack.toFixed(1) + 's' : '—'}</td><td class="mono">${td.fresh != null ? td.fresh.toFixed(1) + '%' : '—'}</td><td><div class="row" style="gap:8px"><div class="bar"><i style="width:${h.trustScore}%"></i></div><b class="mono">${h.trustScore.toFixed(1)}</b></div></td><td><span class="chip ${h.trustScore >= 80 ? 'c-ok' : 'c-neu'}">${esc(h.trustTier)}</span></td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+/* Hospital */
+function renderHospital() {
+  const h = H(selHosp);
+  $('#sel-hosp').innerHTML = Object.values(S.hospitals).map(x => `<option value="${x.id}" ${x.id === selHosp ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  $('#hp-reconfirm').innerHTML = h.reconfirm ? `<div class="banner"><b>Reconfirmation requested</b> for ${h.reconfirm.caps.map(capName).join(', ')} (${h.reconfirm.inc})</div>` : '';
+  const cases = S.incidents.filter(i => isOpen(i) && i.activePlan && i.activePlan.hospId === selHosp);
+  let mark = false;
+  $('#hp-case').innerHTML = `<h2>Incoming case</h2>` + (cases.length ? cases.map(i => {
+    const r = i.resp[h.id]; if (r && !r.deliveredAt) { r.deliveredAt = Date.now(); mark = true; }
+    const can = r && r.state === 'sent';
+    return `<div class="plan"><div class="row"><b class="mono">${i.id}</b>${chip(i.status)}<span class="chip ${i.unconscious === 'no' ? 'c-warn' : 'c-crit'}">${i.unconscious === 'no' ? 'Standard' : 'Priority'}</span></div>
+      <div class="kv" style="margin:6px 0"><span>Location</span><span>${i.hw ? esc(i.hw.code) + ' corridor, ' : ''}near ${i.loc.lat.toFixed(2)}, ${i.loc.lon.toFixed(2)}</span><span>ETA</span><span class="mono"><b data-live="eta" data-id="${i.id}"></b></span><span>Injured</span><span>${i.victims}</span><span>Required</span><span>${needsOf(i).map(capName).join(', ')}</span></div>
+      <div class="row">${respChips(i, h.id)}</div>
+      <div class="row" style="margin-top:8px"><button class="btn ok sm" data-act="haccept" data-id="${i.id}" ${can ? '' : 'disabled'}>Accept</button><button class="btn bad sm" data-act="hdecline" data-id="${i.id}" ${can ? '' : 'disabled'}>Decline</button><button class="btn sm" data-act="hinfo" data-id="${i.id}" ${can ? '' : 'disabled'}>Request info</button>
+      ${i.move && i.move.phase === 'arrived' ? `<button class="btn pri sm" data-act="hhand" data-id="${i.id}" ${i.hand.hosp ? 'disabled' : ''}>${i.hand.hosp ? 'Handover logged' : 'Confirm arrival'}</button>` : ''}</div></div>`;
+  }).join('') : '<div class="empty">No incoming case assigned.</div>');
+  if (mark) save(false);
+  $('#hp-pass').innerHTML = `<div class="row" style="margin-bottom:8px"><h2 style="margin:0">Hospital readiness</h2><span class="chip plain mono ${h.trustScore >= 80 ? 'c-ok' : 'c-neu'}">Trust ${h.trustScore.toFixed(1)}</span><span class="sp"></span><button class="btn pri sm" data-act="hconfirmall">Confirm all</button></div>
+    <table><tr><th>Capability</th><th>Available</th><th>Status</th><th>Updated</th><th></th></tr>${CAPS.map(([k, n]) => {
+      const c = capState(h, k);
+      return `<tr><td><b>${n}</b></td><td><label class="sw" style="margin:0"><input type="checkbox" data-act="hcap" data-k="${k}" ${c.declared ? 'checked' : ''}> ${c.declared ? 'Yes' : 'No'}</label></td><td>${readyBadge(c)}</td><td class="mono small">${Math.round(c.age)}m ago</td><td><button class="btn sm" data-act="hone" data-k="${k}">Confirm</button></td></tr>`;
+    }).join('')}</table>`;
+}
+
+/* Ambulance */
+function renderAmbulance() {
+  const a = A(selAmb), i = S.incidents.find(x => isOpen(x) && x.activePlan && x.activePlan.ambId === selAmb);
+  $('#amb-pick').innerHTML = Object.keys(S.ambs).map(id => `<button class="btn sm ${id === selAmb ? 'pri' : ''}" data-act="ambsel" data-id="${id}">${id}</button>`).join('') +
+    `<span class="chip c-neu plain">${a.baseName}</span><span class="chip ${a.status === 'available' ? 'c-ok' : a.status === 'unavailable' ? 'c-crit' : 'c-warn'}">${a.status}</span>`;
+  $('#amb-assign').innerHTML = `<h2>Current assignment</h2>` + (i ? `<div class="kv"><span>Incident</span><span class="mono"><b>${i.id}</b></span><span>Status</span><span>${chip(i.status)}</span><span>Pickup</span><span class="mono">${esc(incText(i))}</span><span>Hospital</span><span>${esc(H(i.activePlan.hospId).name)}</span><span>Stage</span><span><b>${i.move ? (i.move.phase === 'toScene' ? 'En route to scene' : i.move.phase === 'onScene' ? 'On scene' : i.move.phase === 'toHosp' ? 'Transporting' : i.move.phase === 'arrived' ? 'At hospital' : 'Complete') : 'Standby'}</b></span><span>ETA</span><span class="mono"><b data-live="eta" data-id="${i.id}"></b></span></div>` : '<div class="empty">No active assignment.</div>');
+  $('#amb-gps').innerHTML = `<h2>Telemetry</h2><div class="row"><span class="chip c-ok plain mono">Fix: <span data-live="gpsage" data-id="${a.id}"></span></span><span class="chip c-neu plain mono">Next: <span data-live="gpsnext"></span></span></div>
+    <p class="mono small mute" style="margin-top:6px">${a.gpsLat.toFixed(4)}, ${a.gpsLon.toFixed(4)}</p>
+    <div class="row"><label class="sw"><input type="radio" name="gs" data-act="gpssrc" data-v="sim" ${a.gpsSrc === 'sim' ? 'checked' : ''}> Simulated GPS</label><label class="sw"><input type="radio" name="gs" data-act="gpssrc" data-v="device" ${a.gpsSrc === 'device' ? 'checked' : ''}> Device GPS</label></div>
+    <label for="sel-speed">Playback speed</label><select id="sel-speed" style="max-width:140px">${[1, 5, 10, 20].map(v => `<option ${S.speed === v ? 'selected' : ''} value="${v}">${v}x</option>`).join('')}</select>`;
+  $('#amb-status').innerHTML = `<h2>Unit status</h2><div class="row">${['Accepted', 'On the way', 'Reached scene', 'Patient loaded', 'Handed over'].map(k => `<button class="btn sm" data-act="crew" data-k="${k}">${k}</button>`).join('')}<button class="btn bad sm" data-act="crew" data-k="Unavailable">Out of service</button>${a.status === 'unavailable' ? '<button class="btn ok sm" data-act="crew" data-k="Available">Back in service</button>' : ''}</div>`;
+}
+
+/* Events */
+const ACT = {
+  view: d => showView(d.v),
+  reset: async () => { if (!await ask('Reset data', '<p>Clear all incidents, alerts, and logs?</p>', 'Reset', 'bad')) return; resetAll(); },
+  geo: () => {
+    const msg = $('#rep-loc-msg');
+    if (!navigator.geolocation) { msg.textContent = 'Location unavailable. Tap the map or pick a preset.'; return; }
+    msg.textContent = 'Requesting GPS...';
+    try {
+      navigator.geolocation.getCurrentPosition(
+        p => { setRepLoc(p.coords.latitude, p.coords.longitude, p.coords.accuracy, 'GPS'); },
+        () => { msg.textContent = 'GPS unavailable. Tap the map or pin Shivajinagar.'; },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    } catch (e) { msg.textContent = 'GPS failed.'; }
+  },
+  demoloc: () => setRepLoc(18.5308, 73.8475, 40, 'demo'),
+  hwdemo: d => { const x = HW_DEMOS[+d.i]; setRepLoc(x[1], x[2], null, 'GPS'); ACT.hwchoice({ v: '1' }); $('#f-hw').value = x[3]; $('#f-km').value = x[4]; updateChain(); },
+  hwchoice: d => { repHw = d.v === '1'; $('#rep-form').hidden = false; $('#hw-fields').hidden = !repHw; $$('.hwonly').forEach(e => e.hidden = !repHw); $('#hw-yes').classList.toggle('pri', repHw); $('#hw-no').classList.toggle('pri', !repHw); updateChain(); },
+  submit: submitReport, retry: flushQueue,
+  sms: () => { const d = S.queue[0]; ask('SMS fallback', `<pre class="mono" style="background:#F4F5F6;padding:12px;border-radius:6px;white-space:pre-wrap">${esc(d ? smsText(d) : 'GL ACC')}</pre>`, 'Close'); },
+  sel: d => { selInc = d.id; renderAll(); },
+  qfilter: d => { crFilter = d.f; renderControl(); },
+  crsub: d => { crSub = d.s; renderControl(); },
+  tlscope: d => { tlScope = d.s; renderControl(); },
+  ackAll: () => { S.alerts.filter(a => !a.resolved && !a.ack).forEach(a => { a.ack = true; log('dispatcher', 'Acknowledged: ' + a.title, a.incId); }); commit(); toast('All alerts acknowledged', 'ok'); },
+  claim: d => claimVerify(d.id), rg: d => runPlanning(d.id), fa: d => falseAlarm(d.id), merge: d => mergeDup(d.id), close: d => closeIncident(d.id),
+  confirm: d => confirmPlan(d.id, d.p), 'switch': d => approveSwitch(d.id),
+  openbk: d => { const i = INC(d.id); if (!i || !i.backup) { toast('No backup available'); return; } selInc = d.id; approveSwitch(d.id); },
+  ackA: d => { const a = S.alerts.find(x => x.id === d.id); a.ack = true; log('dispatcher', 'Acknowledged: ' + a.title, a.incId); commit(); },
+  resA: d => { const a = S.alerts.find(x => x.id === d.id); a.resolved = true; a.resolvedAt = Date.now(); S.suppressed[a.key] = true; log('dispatcher', 'Resolved: ' + a.title, a.incId); commit(); },
+  exjson: () => dl('goldenlink-log.json', 'application/json', JSON.stringify(S.timeline, null, 2)),
+  excsv: () => dl('goldenlink-log.csv', 'text/csv', 'time,actor,incident,details\n' + S.timeline.map(e => [new Date(e.t).toISOString(), e.actor, e.inc || '', '"' + String(e.text).replace(/"/g, '""') + '"'].join(',')).join('\n')),
+  hcap: (d, el) => { const h = H(selHosp), c = h.caps[d.k]; c.declared = el.checked; c.at = Date.now(); c.source = 'Staff'; log('hospital', `${h.name}: ${capName(d.k)} ${c.declared ? 'available' : 'unavailable'}`); commit(); },
+  hone: d => { const h = H(selHosp), c = h.caps[d.k]; c.at = Date.now(); c.source = 'Staff'; if (h.reconfirm && !h.reconfirm.caps.some(k => capState(h, k).state === 'stale')) h.reconfirm = null; commit(); },
+  hconfirmall: () => { const h = H(selHosp); CAPS.forEach(([k]) => { h.caps[k].at = Date.now(); h.caps[k].source = 'Staff'; }); h.reconfirm = null; log('hospital', `${h.name}: readiness confirmed`); commit(); toast('Confirmed', 'ok'); },
+  haccept: d => respondHospital(d.id, selHosp, 'accepted', '', 'ER Desk'),
+  hdecline: async d => { if (!await ask('Decline case', '<label for="m-reason">Reason</label><select id="m-reason"><option>No trauma bay free</option><option>CT scanner down</option><option>No ICU bed</option><option>Specialist unavailable</option></select>', 'Decline', 'bad')) return; respondHospital(d.id, selHosp, 'declined', modalVal, 'ER Desk'); },
+  hinfo: d => { const i = INC(d.id); i.resp[selHosp].infoReq = true; log('hospital', `${H(selHosp).name} requested details`, d.id); commit(); toast('Info requested'); },
+  hhand: d => hospHandover(INC(d.id)),
+  ambsel: d => { selAmb = d.id; renderAmbulance(); drawMap('ambulance'); },
+  crew: async d => {
+    const a = A(selAmb), k = d.k, i = S.incidents.find(x => isOpen(x) && x.activePlan && x.activePlan.ambId === selAmb);
+    if (k === 'Available') { a.status = a.assign ? 'assigned' : 'available'; a.crew = a.assign ? 'Acknowledged' : 'Standby'; return commit(); }
+    if (k === 'Unavailable') { if (!await ask('Mark out of service', `<p>Set ${a.id} unavailable?</p>`, 'Confirm', 'bad')) return; a.status = 'unavailable'; a.crew = 'Unavailable'; log('crew', `${a.id} out of service`, i && i.id); return commit(); }
+    if (!i) { toast('No active assignment'); return; }
+    if (k === 'Accepted') { a.crew = 'Acknowledged'; commit(); }
+    else if (k === 'On the way') { startRun(i, 'En route'); commit(); }
+    else if (k === 'Reached scene') { log('crew', `${a.id} on scene`, i.id); commit(); }
+    else if (k === 'Patient loaded') { if (i.move && i.move.phase === 'onScene') { i.move.sceneUntil = 0; toast('Departing scene'); } else toast('Unit not on scene yet'); commit(); }
+    else if (k === 'Handed over') crewHandover(i);
+  },
+  gpssrc: d => {
+    const a = A(selAmb);
+    if (d.v === 'device') {
+      if (!navigator.geolocation) { toast('GPS unavailable'); return renderAmbulance(); }
+      try { devWatch = navigator.geolocation.watchPosition(p => { devPos = [p.coords.latitude, p.coords.longitude]; }, () => { a.gpsSrc = 'sim'; devPos = null; commit(); }, { enableHighAccuracy: true }); a.gpsSrc = 'device'; } catch (e) {}
+    } else { try { if (devWatch != null) navigator.geolocation.clearWatch(devWatch); } catch (e) {} devWatch = null; devPos = null; a.gpsSrc = 'sim'; }
+    commit();
+  },
+  tile: d => setTiles(d.m)
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const f = ACT[b.dataset.act]; if (!f) return;
+  try { const r = f(b.dataset, b); if (r && r.catch) r.catch(() => {}); } catch (x) { toast('Action failed', 'bad'); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('inc')) e.target.click(); });
+document.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.why) openWhy[e.target.dataset.why] = e.target.open; }, true);
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'sel-speed') { S.speed = +t.value; commit(); }
+  else if (t.id === 'sel-hosp') { selHosp = t.value; renderHospital(); drawMap('hospital'); }
+  else if (['f-hw', 'f-km'].includes(t.id)) updateChain();
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'cr-search') { crSearch = t.value; renderControl(); }
+  if (t.id === 'f-km') updateChain();
+  if (t.dataset.w) { S.weights[t.dataset.w] = +t.value; $('#wv-' + t.dataset.w).textContent = t.value; rerank(); save(true); if (curView === 'control' && crSub === 'plans') renderCrPlans($('#cr-panel'), selInc && INC(selInc)); }
+  if (t.dataset.thr) { S.thr[t.dataset.thr] = +t.value; $('#tv-' + t.dataset.thr).textContent = t.value; save(false); }
+});
+
+function resetAll() {
+  S = defaultState(); myInc = null; selInc = null; repLoc = null;
+  try { sessionStorage.removeItem('gl_my'); } catch (e) {}
+  $('#rep-form').hidden = true; $('#step-hw').hidden = true;
+  Object.values(MV).forEach(m => { m.sig = ''; Object.values(m.ambs).forEach(x => m.map.removeLayer(x)); m.ambs = {}; });
+  if (repMk && MV.reporter) { try { MV.reporter.map.removeLayer(repMk); } catch (e) {} repMk = null; }
+  save(true); renderAll(); toast('Data reset');
+}
+function isLeader() { const now = Date.now(); if (!S.leader || S.leader.id === TAB || now - S.leader.ts > 3000) { S.leader = { id: TAB, ts: now }; return true; } return false; }
+let lastPulse = 0;
+function tick() {
+  try {
+    if (pullLatest()) renderAll();
+    const now = Date.now(), dt = Math.min(2, (now - lastTick) / 1000); lastTick = now; let ch = false;
+    if (isLeader()) {
+      S.incidents.forEach(i => { if (tickMove(i, dt)) ch = true; });
+      if (autoHospitals()) ch = true;
+      if (now - lastPulse >= 1000) { lastPulse = now; if (pulse()) ch = true; }
+      save(ch); if (ch) renderAll();
+    }
+    liveUpdate();
+  } catch (e) {}
+}
+function pubGps() {
+  try {
+    nextGpsAt = Date.now() + CFG.gpsEvery; pullLatest(); const now = Date.now(); let ch = false, a = A(selAmb);
+    if (a.gpsSrc === 'device' && devPos) { a.lat = devPos[0]; a.lon = devPos[1]; a.gpsLat = a.lat; a.gpsLon = a.lon; a.lastGps = now; ch = true; }
+    if (isLeader()) Object.values(S.ambs).forEach(x => { if (x.gpsSrc === 'sim' && !x.silent) { x.lastGps = now; x.gpsLat = x.lat; x.gpsLon = x.lon; ch = true; } });
+    if (ch) save(false);
+  } catch (e) {}
+}
+function init() {
+  try { const r = localStorage.getItem('gl_state'); S = r ? JSON.parse(r) : null; } catch (e) { S = null; }
+  if (!S || !S.hospitals || !S.ambs) S = defaultState(); else hydrateTrust(S);
+  try {
+    bc = new BroadcastChannel('goldenlink');
+    bc.onmessage = e => {
+      const m = e.data; if (!m || m.from === TAB || !m.S || m.S.ts <= S.ts) return;
+      const ch = m.S.rev !== S.rev; S = hydrateTrust(m.S); if (ch) renderAll(); else liveUpdate();
+    };
+  } catch (e) { bc = null; }
+  window.addEventListener('storage', e => { if (e.key === 'gl_state' && e.newValue && pullLatest()) renderAll(); });
+  ['reporter', 'control', 'hospital', 'ambulance'].forEach(k => $('#shell-' + k).innerHTML = mapShell(k));
+  $('#f-hw').innerHTML = HWS.map(h => `<option value="${h[0]}">${h[1]}</option>`).join('');
+  $('#hw-demos').innerHTML = HW_DEMOS.map((h, k) => `<button class="btn sm" data-act="hwdemo" data-i="${k}">${h[0]}</button>`).join('');
+  $('#f-unc').value = 'no';
+  window.addEventListener('resize', refreshMaps);
+  window.addEventListener('online', flushQueue);
+  selInc = (S.incidents.find(isOpen) || S.incidents[0] || {}).id || null;
+  showView('reporter');
+  setInterval(tick, 500);
+  setInterval(pubGps, CFG.gpsEvery);
+  pubGps();
+  checkBackend();
+  setTimeout(() => { if (!repLoc) ACT.geo(); }, 500);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+{
+  "model": "GoldenLink Trust Score v1 (weighted historical reliability)",
+  "data_source": "data/hospital_history.csv (synthetic, seed 42)",
+  "weights": {
+    "acceptance_rate": 0.3,
+    "ack_speed_score": 0.2,
+    "readiness_freshness_rate": 0.2,
+    "handover_completion_rate": 0.2,
+    "ontime_handover_rate": 0.1
+  },
+  "smoothing": {
+    "prior_weight": 5,
+    "prior_mean": 0.7
+  },
+  "hospitals": [
+    {
+      "hospital_id": "H4",
+      "hospital_name": "Deenanath Mangeshkar Hospital",
+      "cases_evaluated": 40,
+      "acceptance_rate": 0.9,
+      "avg_ack_time_sec": 26.6,
+      "ack_speed_score": 0.846,
+      "readiness_freshness_rate": 0.975,
+      "handover_completion_rate": 0.972,
+      "ontime_handover_rate": 0.943,
+      "avg_handover_min": 28.4,
+      "trust_score": 90.0,
+      "trust_tier": "High",
+      "data_note": "Computed from synthetic history dataset (seed 42)"
+    },
+    {
+      "hospital_id": "H1",
+      "hospital_name": "Sassoon General Hospital, Pune",
+      "cases_evaluated": 40,
+      "acceptance_rate": 0.9,
+      "avg_ack_time_sec": 34.9,
+      "ack_speed_score": 0.735,
+      "readiness_freshness_rate": 0.85,
+      "handover_completion_rate": 0.972,
+      "ontime_handover_rate": 0.857,
+      "avg_handover_min": 33.5,
+      "trust_score": 84.9,
+      "trust_tier": "High",
+      "data_note": "Computed from synthetic history dataset (seed 42)"
+    },
+    {
+      "hospital_id": "H2",
+      "hospital_name": "Ruby Hall Clinic",
+      "cases_evaluated": 40,
+      "acceptance_rate": 0.925,
+      "avg_ack_time_sec": 27.9,
+      "ack_speed_score": 0.828,
+      "readiness_freshness_rate": 0.65,
+      "handover_completion_rate": 0.865,
+      "ontime_handover_rate": 0.875,
+      "avg_handover_min": 30.3,
+      "trust_score": 82.1,
+      "trust_tier": "High",
+      "data_note": "Computed from synthetic history dataset (seed 42)"
+    },
+    {
+      "hospital_id": "H6",
+      "hospital_name": "Aditya Birla Memorial Hospital, Chinchwad",
+      "cases_evaluated": 40,
+      "acceptance_rate": 0.85,
+      "avg_ack_time_sec": 40.4,
+      "ack_speed_score": 0.661,
+      "readiness_freshness_rate": 0.6,
+      "handover_completion_rate": 0.882,
+      "ontime_handover_rate": 0.9,
+      "avg_handover_min": 34.3,
+      "trust_score": 76.3,
+      "trust_tier": "Medium",
+      "data_note": "Computed from synthetic history dataset (seed 42)"
+    },
+    {
+      "hospital_id": "H3",
+      "hospital_name": "Jehangir Hospital",
+      "cases_evaluated": 40,
+      "acceptance_rate": 0.575,
+      "avg_ack_time_sec": 54.5,
+      "ack_speed_score": 0.473,
+      "readiness_freshness_rate": 0.775,
+      "handover_completion_rate": 0.87,
+      "ontime_handover_rate": 0.85,
+      "avg_handover_min": 34.6,
+      "trust_score": 67.5,
+      "trust_tier": "Medium",
+      "data_note": "Computed from synthetic history dataset (seed 42)"
+    },
+    {
+      "hospital_id": "H5",
+      "hospital_name": "Sahyadri Hospital, Deccan",
+      "cases_evaluated": 40,
+      "acceptance_rate": 0.775,
+      "avg_ack_time_sec": 59.4,
+      "ack_speed_score": 0.409,
+      "readiness_freshness_rate": 0.575,
+      "handover_completion_rate": 0.839,
+      "ontime_handover_rate": 0.615,
+      "avg_handover_min": 39.4,
+      "trust_score": 65.6,
+      "trust_tier": "Medium",
+      "data_note": "Computed from synthetic history dataset (seed 42)"
+    }
+  ]
+}

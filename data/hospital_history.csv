@@ -1,0 +1,241 @@
+case_id,hospital_id,hospital_name,incident_date,injury_severity,accepted,decline_reason,ack_time_sec,readiness_was_fresh,handover_completed,handover_time_min,data_source
+HIST-1001,H1,"Sassoon General Hospital, Pune",2026-11-11,medium,true,,36,true,true,35,synthetic_seed_42
+HIST-1002,H1,"Sassoon General Hospital, Pune",2026-10-18,low,true,,36,true,true,41,synthetic_seed_42
+HIST-1003,H1,"Sassoon General Hospital, Pune",2026-07-21,high,true,,26,true,true,34,synthetic_seed_42
+HIST-1004,H1,"Sassoon General Hospital, Pune",2026-12-12,critical,true,,48,true,true,47,synthetic_seed_42
+HIST-1005,H1,"Sassoon General Hospital, Pune",2026-06-24,medium,true,,33,true,true,35,synthetic_seed_42
+HIST-1006,H1,"Sassoon General Hospital, Pune",2026-07-02,critical,true,,40,true,true,24,synthetic_seed_42
+HIST-1007,H1,"Sassoon General Hospital, Pune",2026-10-26,medium,true,,38,true,true,16,synthetic_seed_42
+HIST-1008,H1,"Sassoon General Hospital, Pune",2026-06-26,medium,true,,38,true,true,38,synthetic_seed_42
+HIST-1009,H1,"Sassoon General Hospital, Pune",2026-11-27,critical,true,,41,true,true,42,synthetic_seed_42
+HIST-1010,H1,"Sassoon General Hospital, Pune",2026-09-06,medium,true,,35,false,true,39,synthetic_seed_42
+HIST-1011,H1,"Sassoon General Hospital, Pune",2026-06-15,medium,true,,33,true,true,37,synthetic_seed_42
+HIST-1012,H1,"Sassoon General Hospital, Pune",2026-12-01,medium,true,,43,true,true,29,synthetic_seed_42
+HIST-1013,H1,"Sassoon General Hospital, Pune",2026-08-03,high,true,,22,true,true,37,synthetic_seed_42
+HIST-1014,H1,"Sassoon General Hospital, Pune",2026-07-06,high,true,,44,true,true,39,synthetic_seed_42
+HIST-1015,H1,"Sassoon General Hospital, Pune",2026-09-17,high,true,,26,true,true,34,synthetic_seed_42
+HIST-1016,H1,"Sassoon General Hospital, Pune",2026-06-03,high,true,,34,true,true,21,synthetic_seed_42
+HIST-1017,H1,"Sassoon General Hospital, Pune",2026-08-15,high,false,CT scanner maintenance,38,true,,,synthetic_seed_42
+HIST-1018,H1,"Sassoon General Hospital, Pune",2026-10-08,critical,true,,25,true,true,25,synthetic_seed_42
+HIST-1019,H1,"Sassoon General Hospital, Pune",2026-12-13,medium,false,Specialist unavailable,36,false,,,synthetic_seed_42
+HIST-1020,H1,"Sassoon General Hospital, Pune",2026-06-05,medium,false,CT scanner maintenance,36,true,,,synthetic_seed_42
+HIST-1021,H1,"Sassoon General Hospital, Pune",2026-10-24,critical,true,,49,true,true,37,synthetic_seed_42
+HIST-1022,H1,"Sassoon General Hospital, Pune",2026-07-03,high,true,,20,false,false,,synthetic_seed_42
+HIST-1023,H1,"Sassoon General Hospital, Pune",2026-10-17,high,true,,31,true,true,29,synthetic_seed_42
+HIST-1024,H1,"Sassoon General Hospital, Pune",2026-10-11,high,true,,25,true,true,24,synthetic_seed_42
+HIST-1025,H1,"Sassoon General Hospital, Pune",2026-06-02,low,true,,29,true,true,34,synthetic_seed_42
+HIST-1026,H1,"Sassoon General Hospital, Pune",2026-07-31,medium,true,,31,true,true,39,synthetic_seed_42
+HIST-1027,H1,"Sassoon General Hospital, Pune",2026-08-02,high,true,,25,true,true,26,synthetic_seed_42
+HIST-1028,H1,"Sassoon General Hospital, Pune",2026-09-28,critical,true,,38,true,true,43,synthetic_seed_42
+HIST-1029,H1,"Sassoon General Hospital, Pune",2026-06-28,medium,true,,39,true,true,32,synthetic_seed_42
+HIST-1030,H1,"Sassoon General Hospital, Pune",2026-06-20,high,true,,41,true,true,46,synthetic_seed_42
+HIST-1031,H1,"Sassoon General Hospital, Pune",2026-06-24,critical,true,,33,true,true,34,synthetic_seed_42
+HIST-1032,H1,"Sassoon General Hospital, Pune",2026-06-16,medium,true,,43,true,true,34,synthetic_seed_42
+HIST-1033,H1,"Sassoon General Hospital, Pune",2026-11-26,critical,true,,26,false,true,36,synthetic_seed_42
+HIST-1034,H1,"Sassoon General Hospital, Pune",2026-06-15,high,true,,40,true,true,25,synthetic_seed_42
+HIST-1035,H1,"Sassoon General Hospital, Pune",2026-10-14,medium,true,,28,false,true,24,synthetic_seed_42
+HIST-1036,H1,"Sassoon General Hospital, Pune",2026-07-31,high,true,,25,false,true,35,synthetic_seed_42
+HIST-1037,H1,"Sassoon General Hospital, Pune",2026-11-16,high,false,CT scanner maintenance,52,true,,,synthetic_seed_42
+HIST-1038,H1,"Sassoon General Hospital, Pune",2026-08-07,medium,true,,49,true,true,33,synthetic_seed_42
+HIST-1039,H1,"Sassoon General Hospital, Pune",2026-09-26,high,true,,30,true,true,29,synthetic_seed_42
+HIST-1040,H1,"Sassoon General Hospital, Pune",2026-08-29,critical,true,,33,true,true,38,synthetic_seed_42
+HIST-1041,H2,Ruby Hall Clinic,2026-11-04,critical,true,,15,false,true,16,synthetic_seed_42
+HIST-1042,H2,Ruby Hall Clinic,2026-06-27,critical,true,,21,true,true,25,synthetic_seed_42
+HIST-1043,H2,Ruby Hall Clinic,2026-11-02,medium,true,,26,true,true,25,synthetic_seed_42
+HIST-1044,H2,Ruby Hall Clinic,2026-06-14,low,true,,28,true,true,32,synthetic_seed_42
+HIST-1045,H2,Ruby Hall Clinic,2026-08-07,medium,true,,14,true,true,43,synthetic_seed_42
+HIST-1046,H2,Ruby Hall Clinic,2026-11-24,critical,true,,44,true,true,33,synthetic_seed_42
+HIST-1047,H2,Ruby Hall Clinic,2026-08-18,medium,false,CT scanner maintenance,53,false,,,synthetic_seed_42
+HIST-1048,H2,Ruby Hall Clinic,2026-11-18,medium,true,,31,true,true,28,synthetic_seed_42
+HIST-1049,H2,Ruby Hall Clinic,2026-07-31,critical,true,,25,false,true,42,synthetic_seed_42
+HIST-1050,H2,Ruby Hall Clinic,2026-08-25,high,true,,31,true,true,31,synthetic_seed_42
+HIST-1051,H2,Ruby Hall Clinic,2026-11-27,medium,true,,34,false,true,34,synthetic_seed_42
+HIST-1052,H2,Ruby Hall Clinic,2026-08-18,critical,true,,18,false,true,26,synthetic_seed_42
+HIST-1053,H2,Ruby Hall Clinic,2026-06-18,critical,true,,33,true,true,39,synthetic_seed_42
+HIST-1054,H2,Ruby Hall Clinic,2026-06-08,medium,true,,27,false,false,,synthetic_seed_42
+HIST-1055,H2,Ruby Hall Clinic,2026-08-07,low,true,,31,true,false,,synthetic_seed_42
+HIST-1056,H2,Ruby Hall Clinic,2026-06-30,medium,true,,18,true,true,46,synthetic_seed_42
+HIST-1057,H2,Ruby Hall Clinic,2026-10-16,high,true,,29,false,true,16,synthetic_seed_42
+HIST-1058,H2,Ruby Hall Clinic,2026-08-24,high,true,,39,true,true,20,synthetic_seed_42
+HIST-1059,H2,Ruby Hall Clinic,2026-08-23,high,true,,28,true,true,40,synthetic_seed_42
+HIST-1060,H2,Ruby Hall Clinic,2026-07-15,high,true,,23,true,true,29,synthetic_seed_42
+HIST-1061,H2,Ruby Hall Clinic,2026-10-27,high,true,,39,true,true,18,synthetic_seed_42
+HIST-1062,H2,Ruby Hall Clinic,2026-12-06,medium,true,,27,true,true,24,synthetic_seed_42
+HIST-1063,H2,Ruby Hall Clinic,2026-12-10,medium,true,,44,true,true,50,synthetic_seed_42
+HIST-1064,H2,Ruby Hall Clinic,2026-11-04,critical,true,,37,true,true,34,synthetic_seed_42
+HIST-1065,H2,Ruby Hall Clinic,2026-10-05,medium,true,,43,true,true,40,synthetic_seed_42
+HIST-1066,H2,Ruby Hall Clinic,2026-09-17,medium,true,,12,false,true,16,synthetic_seed_42
+HIST-1067,H2,Ruby Hall Clinic,2026-07-02,high,true,,21,false,false,,synthetic_seed_42
+HIST-1068,H2,Ruby Hall Clinic,2026-10-31,medium,true,,37,true,true,17,synthetic_seed_42
+HIST-1069,H2,Ruby Hall Clinic,2026-10-19,high,true,,13,true,true,34,synthetic_seed_42
+HIST-1070,H2,Ruby Hall Clinic,2026-08-10,high,true,,28,true,true,33,synthetic_seed_42
+HIST-1071,H2,Ruby Hall Clinic,2026-08-09,medium,true,,34,false,true,36,synthetic_seed_42
+HIST-1072,H2,Ruby Hall Clinic,2026-07-25,low,true,,23,true,true,33,synthetic_seed_42
+HIST-1073,H2,Ruby Hall Clinic,2026-10-28,critical,true,,18,true,false,,synthetic_seed_42
+HIST-1074,H2,Ruby Hall Clinic,2026-08-16,high,false,CT scanner maintenance,20,false,,,synthetic_seed_42
+HIST-1075,H2,Ruby Hall Clinic,2026-10-03,medium,true,,37,true,true,27,synthetic_seed_42
+HIST-1076,H2,Ruby Hall Clinic,2026-07-13,critical,false,No trauma bay free,15,false,,,synthetic_seed_42
+HIST-1077,H2,Ruby Hall Clinic,2026-06-22,high,true,,24,true,true,27,synthetic_seed_42
+HIST-1078,H2,Ruby Hall Clinic,2026-08-23,medium,true,,33,false,false,,synthetic_seed_42
+HIST-1079,H2,Ruby Hall Clinic,2026-09-16,medium,true,,8,true,true,23,synthetic_seed_42
+HIST-1080,H2,Ruby Hall Clinic,2026-11-14,low,true,,36,false,true,32,synthetic_seed_42
+HIST-1081,H3,Jehangir Hospital,2026-11-07,medium,false,No ICU bed available,60,true,,,synthetic_seed_42
+HIST-1082,H3,Jehangir Hospital,2026-09-03,medium,false,No ICU bed available,81,true,,,synthetic_seed_42
+HIST-1083,H3,Jehangir Hospital,2026-06-28,high,true,,60,false,false,,synthetic_seed_42
+HIST-1084,H3,Jehangir Hospital,2026-07-21,low,false,No trauma bay free,83,true,,,synthetic_seed_42
+HIST-1085,H3,Jehangir Hospital,2026-10-23,high,true,,62,true,true,31,synthetic_seed_42
+HIST-1086,H3,Jehangir Hospital,2026-09-16,critical,false,CT scanner maintenance,46,true,,,synthetic_seed_42
+HIST-1087,H3,Jehangir Hospital,2026-09-20,medium,false,Specialist unavailable,40,true,,,synthetic_seed_42
+HIST-1088,H3,Jehangir Hospital,2026-09-28,high,true,,37,false,true,39,synthetic_seed_42
+HIST-1089,H3,Jehangir Hospital,2026-09-24,medium,false,No ICU bed available,61,true,,,synthetic_seed_42
+HIST-1090,H3,Jehangir Hospital,2026-07-17,high,true,,53,true,true,26,synthetic_seed_42
+HIST-1091,H3,Jehangir Hospital,2026-10-21,low,true,,40,false,true,26,synthetic_seed_42
+HIST-1092,H3,Jehangir Hospital,2026-11-24,high,true,,53,true,true,36,synthetic_seed_42
+HIST-1093,H3,Jehangir Hospital,2026-08-02,medium,true,,61,true,true,27,synthetic_seed_42
+HIST-1094,H3,Jehangir Hospital,2026-08-24,medium,true,,59,true,true,36,synthetic_seed_42
+HIST-1095,H3,Jehangir Hospital,2026-12-08,high,true,,43,false,true,26,synthetic_seed_42
+HIST-1096,H3,Jehangir Hospital,2026-12-12,high,true,,53,true,true,38,synthetic_seed_42
+HIST-1097,H3,Jehangir Hospital,2026-06-04,high,true,,58,true,true,33,synthetic_seed_42
+HIST-1098,H3,Jehangir Hospital,2026-11-11,critical,false,Specialist unavailable,49,true,,,synthetic_seed_42
+HIST-1099,H3,Jehangir Hospital,2026-08-27,medium,false,Specialist unavailable,38,true,,,synthetic_seed_42
+HIST-1100,H3,Jehangir Hospital,2026-10-04,low,true,,54,true,true,32,synthetic_seed_42
+HIST-1101,H3,Jehangir Hospital,2026-08-03,medium,false,Specialist unavailable,66,false,,,synthetic_seed_42
+HIST-1102,H3,Jehangir Hospital,2026-09-24,critical,false,No trauma bay free,47,true,,,synthetic_seed_42
+HIST-1103,H3,Jehangir Hospital,2026-11-04,critical,false,No trauma bay free,56,true,,,synthetic_seed_42
+HIST-1104,H3,Jehangir Hospital,2026-07-11,medium,true,,46,true,true,35,synthetic_seed_42
+HIST-1105,H3,Jehangir Hospital,2026-06-09,medium,false,No ICU bed available,43,true,,,synthetic_seed_42
+HIST-1106,H3,Jehangir Hospital,2026-11-08,high,true,,56,false,true,38,synthetic_seed_42
+HIST-1107,H3,Jehangir Hospital,2026-08-08,critical,true,,57,true,true,37,synthetic_seed_42
+HIST-1108,H3,Jehangir Hospital,2026-08-13,high,true,,39,true,true,36,synthetic_seed_42
+HIST-1109,H3,Jehangir Hospital,2026-09-21,low,true,,64,true,true,37,synthetic_seed_42
+HIST-1110,H3,Jehangir Hospital,2026-11-20,critical,false,No ICU bed available,84,true,,,synthetic_seed_42
+HIST-1111,H3,Jehangir Hospital,2026-10-26,low,true,,51,false,true,41,synthetic_seed_42
+HIST-1112,H3,Jehangir Hospital,2026-10-28,high,false,No ICU bed available,49,false,,,synthetic_seed_42
+HIST-1113,H3,Jehangir Hospital,2026-11-19,medium,true,,53,true,true,34,synthetic_seed_42
+HIST-1114,H3,Jehangir Hospital,2026-12-12,high,true,,43,true,true,44,synthetic_seed_42
+HIST-1115,H3,Jehangir Hospital,2026-10-10,critical,false,No ICU bed available,59,true,,,synthetic_seed_42
+HIST-1116,H3,Jehangir Hospital,2026-11-07,high,false,No ICU bed available,69,true,,,synthetic_seed_42
+HIST-1117,H3,Jehangir Hospital,2026-09-21,critical,true,,64,true,true,41,synthetic_seed_42
+HIST-1118,H3,Jehangir Hospital,2026-08-19,high,true,,37,true,false,,synthetic_seed_42
+HIST-1119,H3,Jehangir Hospital,2026-06-30,high,false,No ICU bed available,64,true,,,synthetic_seed_42
+HIST-1120,H3,Jehangir Hospital,2026-09-15,critical,true,,42,false,false,,synthetic_seed_42
+HIST-1121,H4,Deenanath Mangeshkar Hospital,2026-10-09,high,true,,21,true,true,32,synthetic_seed_42
+HIST-1122,H4,Deenanath Mangeshkar Hospital,2026-10-08,medium,true,,17,true,true,19,synthetic_seed_42
+HIST-1123,H4,Deenanath Mangeshkar Hospital,2026-07-09,high,true,,17,true,true,17,synthetic_seed_42
+HIST-1124,H4,Deenanath Mangeshkar Hospital,2026-07-19,critical,true,,41,true,true,23,synthetic_seed_42
+HIST-1125,H4,Deenanath Mangeshkar Hospital,2026-09-30,high,true,,29,true,true,37,synthetic_seed_42
+HIST-1126,H4,Deenanath Mangeshkar Hospital,2026-10-05,critical,false,Specialist unavailable,33,true,,,synthetic_seed_42
+HIST-1127,H4,Deenanath Mangeshkar Hospital,2026-06-26,high,true,,29,true,true,26,synthetic_seed_42
+HIST-1128,H4,Deenanath Mangeshkar Hospital,2026-09-29,high,true,,20,true,true,34,synthetic_seed_42
+HIST-1129,H4,Deenanath Mangeshkar Hospital,2026-11-20,critical,true,,29,true,true,29,synthetic_seed_42
+HIST-1130,H4,Deenanath Mangeshkar Hospital,2026-06-10,high,true,,8,true,true,29,synthetic_seed_42
+HIST-1131,H4,Deenanath Mangeshkar Hospital,2026-06-26,high,true,,29,true,true,28,synthetic_seed_42
+HIST-1132,H4,Deenanath Mangeshkar Hospital,2026-08-23,high,true,,27,true,true,20,synthetic_seed_42
+HIST-1133,H4,Deenanath Mangeshkar Hospital,2026-07-17,medium,true,,22,true,true,29,synthetic_seed_42
+HIST-1134,H4,Deenanath Mangeshkar Hospital,2026-07-07,medium,true,,47,true,true,35,synthetic_seed_42
+HIST-1135,H4,Deenanath Mangeshkar Hospital,2026-08-13,high,true,,18,true,true,20,synthetic_seed_42
+HIST-1136,H4,Deenanath Mangeshkar Hospital,2026-09-17,high,true,,17,true,false,,synthetic_seed_42
+HIST-1137,H4,Deenanath Mangeshkar Hospital,2026-10-02,medium,true,,20,true,true,39,synthetic_seed_42
+HIST-1138,H4,Deenanath Mangeshkar Hospital,2026-11-16,medium,true,,29,true,true,16,synthetic_seed_42
+HIST-1139,H4,Deenanath Mangeshkar Hospital,2026-12-08,high,true,,29,true,true,19,synthetic_seed_42
+HIST-1140,H4,Deenanath Mangeshkar Hospital,2026-11-10,medium,true,,26,true,true,18,synthetic_seed_42
+HIST-1141,H4,Deenanath Mangeshkar Hospital,2026-06-25,critical,true,,12,true,true,32,synthetic_seed_42
+HIST-1142,H4,Deenanath Mangeshkar Hospital,2026-06-24,critical,true,,30,true,true,40,synthetic_seed_42
+HIST-1143,H4,Deenanath Mangeshkar Hospital,2026-09-02,high,true,,24,true,true,42,synthetic_seed_42
+HIST-1144,H4,Deenanath Mangeshkar Hospital,2026-08-15,high,true,,30,true,true,28,synthetic_seed_42
+HIST-1145,H4,Deenanath Mangeshkar Hospital,2026-11-21,high,false,Specialist unavailable,24,false,,,synthetic_seed_42
+HIST-1146,H4,Deenanath Mangeshkar Hospital,2026-06-04,medium,true,,24,true,true,23,synthetic_seed_42
+HIST-1147,H4,Deenanath Mangeshkar Hospital,2026-11-11,critical,true,,45,true,true,31,synthetic_seed_42
+HIST-1148,H4,Deenanath Mangeshkar Hospital,2026-11-04,medium,true,,32,true,true,25,synthetic_seed_42
+HIST-1149,H4,Deenanath Mangeshkar Hospital,2026-07-06,low,false,CT scanner maintenance,43,true,,,synthetic_seed_42
+HIST-1150,H4,Deenanath Mangeshkar Hospital,2026-09-08,high,true,,34,true,true,26,synthetic_seed_42
+HIST-1151,H4,Deenanath Mangeshkar Hospital,2026-07-10,critical,true,,8,true,true,17,synthetic_seed_42
+HIST-1152,H4,Deenanath Mangeshkar Hospital,2026-11-24,medium,false,No ICU bed available,31,true,,,synthetic_seed_42
+HIST-1153,H4,Deenanath Mangeshkar Hospital,2026-10-18,critical,true,,20,true,true,47,synthetic_seed_42
+HIST-1154,H4,Deenanath Mangeshkar Hospital,2026-09-25,low,true,,28,true,true,28,synthetic_seed_42
+HIST-1155,H4,Deenanath Mangeshkar Hospital,2026-07-03,high,true,,12,true,true,25,synthetic_seed_42
+HIST-1156,H4,Deenanath Mangeshkar Hospital,2026-07-30,medium,true,,44,true,true,29,synthetic_seed_42
+HIST-1157,H4,Deenanath Mangeshkar Hospital,2026-07-04,high,true,,28,true,true,26,synthetic_seed_42
+HIST-1158,H4,Deenanath Mangeshkar Hospital,2026-07-31,high,true,,32,true,true,34,synthetic_seed_42
+HIST-1159,H4,Deenanath Mangeshkar Hospital,2026-06-17,high,true,,34,true,true,34,synthetic_seed_42
+HIST-1160,H4,Deenanath Mangeshkar Hospital,2026-06-12,high,true,,20,true,true,38,synthetic_seed_42
+HIST-1161,H5,"Sahyadri Hospital, Deccan",2026-10-01,critical,true,,55,true,false,,synthetic_seed_42
+HIST-1162,H5,"Sahyadri Hospital, Deccan",2026-08-22,high,true,,47,true,true,35,synthetic_seed_42
+HIST-1163,H5,"Sahyadri Hospital, Deccan",2026-10-31,high,true,,55,true,true,36,synthetic_seed_42
+HIST-1164,H5,"Sahyadri Hospital, Deccan",2026-11-14,critical,false,Specialist unavailable,43,false,,,synthetic_seed_42
+HIST-1165,H5,"Sahyadri Hospital, Deccan",2026-08-26,critical,false,No ICU bed available,65,true,,,synthetic_seed_42
+HIST-1166,H5,"Sahyadri Hospital, Deccan",2026-09-04,critical,true,,65,false,true,47,synthetic_seed_42
+HIST-1167,H5,"Sahyadri Hospital, Deccan",2026-12-08,high,true,,63,false,true,35,synthetic_seed_42
+HIST-1168,H5,"Sahyadri Hospital, Deccan",2026-07-02,high,false,No trauma bay free,42,false,,,synthetic_seed_42
+HIST-1169,H5,"Sahyadri Hospital, Deccan",2026-08-13,high,true,,68,true,true,38,synthetic_seed_42
+HIST-1170,H5,"Sahyadri Hospital, Deccan",2026-06-28,medium,true,,52,false,true,42,synthetic_seed_42
+HIST-1171,H5,"Sahyadri Hospital, Deccan",2026-10-22,critical,true,,68,false,true,56,synthetic_seed_42
+HIST-1172,H5,"Sahyadri Hospital, Deccan",2026-11-25,medium,false,No trauma bay free,65,true,,,synthetic_seed_42
+HIST-1173,H5,"Sahyadri Hospital, Deccan",2026-07-17,critical,true,,66,false,true,39,synthetic_seed_42
+HIST-1174,H5,"Sahyadri Hospital, Deccan",2026-12-09,high,true,,56,true,true,38,synthetic_seed_42
+HIST-1175,H5,"Sahyadri Hospital, Deccan",2026-10-24,high,true,,66,false,true,43,synthetic_seed_42
+HIST-1176,H5,"Sahyadri Hospital, Deccan",2026-09-22,high,true,,59,true,true,41,synthetic_seed_42
+HIST-1177,H5,"Sahyadri Hospital, Deccan",2026-09-19,medium,true,,53,false,true,39,synthetic_seed_42
+HIST-1178,H5,"Sahyadri Hospital, Deccan",2026-11-01,low,false,No ICU bed available,72,true,,,synthetic_seed_42
+HIST-1179,H5,"Sahyadri Hospital, Deccan",2026-08-23,medium,true,,41,true,true,36,synthetic_seed_42
+HIST-1180,H5,"Sahyadri Hospital, Deccan",2026-10-22,critical,true,,56,false,false,,synthetic_seed_42
+HIST-1181,H5,"Sahyadri Hospital, Deccan",2026-06-11,high,true,,53,true,true,47,synthetic_seed_42
+HIST-1182,H5,"Sahyadri Hospital, Deccan",2026-11-11,high,true,,49,true,true,52,synthetic_seed_42
+HIST-1183,H5,"Sahyadri Hospital, Deccan",2026-11-24,critical,false,No trauma bay free,88,true,,,synthetic_seed_42
+HIST-1184,H5,"Sahyadri Hospital, Deccan",2026-09-10,critical,true,,58,false,true,38,synthetic_seed_42
+HIST-1185,H5,"Sahyadri Hospital, Deccan",2026-10-14,high,true,,55,false,true,28,synthetic_seed_42
+HIST-1186,H5,"Sahyadri Hospital, Deccan",2026-07-31,medium,true,,67,true,true,50,synthetic_seed_42
+HIST-1187,H5,"Sahyadri Hospital, Deccan",2026-11-08,high,false,No ICU bed available,80,false,,,synthetic_seed_42
+HIST-1188,H5,"Sahyadri Hospital, Deccan",2026-11-08,medium,true,,45,true,true,31,synthetic_seed_42
+HIST-1189,H5,"Sahyadri Hospital, Deccan",2026-08-30,high,true,,75,true,true,45,synthetic_seed_42
+HIST-1190,H5,"Sahyadri Hospital, Deccan",2026-06-24,high,true,,41,true,false,,synthetic_seed_42
+HIST-1191,H5,"Sahyadri Hospital, Deccan",2026-09-24,critical,true,,52,false,true,23,synthetic_seed_42
+HIST-1192,H5,"Sahyadri Hospital, Deccan",2026-09-24,medium,true,,57,false,true,36,synthetic_seed_42
+HIST-1193,H5,"Sahyadri Hospital, Deccan",2026-08-03,high,true,,57,false,true,30,synthetic_seed_42
+HIST-1194,H5,"Sahyadri Hospital, Deccan",2026-09-08,high,true,,74,true,true,39,synthetic_seed_42
+HIST-1195,H5,"Sahyadri Hospital, Deccan",2026-06-25,high,true,,55,true,false,,synthetic_seed_42
+HIST-1196,H5,"Sahyadri Hospital, Deccan",2026-11-02,critical,true,,63,true,false,,synthetic_seed_42
+HIST-1197,H5,"Sahyadri Hospital, Deccan",2026-11-26,high,false,No ICU bed available,85,true,,,synthetic_seed_42
+HIST-1198,H5,"Sahyadri Hospital, Deccan",2026-07-03,high,false,Specialist unavailable,63,false,,,synthetic_seed_42
+HIST-1199,H5,"Sahyadri Hospital, Deccan",2026-10-09,medium,true,,46,true,true,48,synthetic_seed_42
+HIST-1200,H5,"Sahyadri Hospital, Deccan",2026-07-28,critical,true,,54,true,true,32,synthetic_seed_42
+HIST-1201,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-12-07,critical,true,,38,true,true,39,synthetic_seed_42
+HIST-1202,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-07-12,medium,true,,46,false,true,34,synthetic_seed_42
+HIST-1203,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-09-02,high,true,,36,true,true,34,synthetic_seed_42
+HIST-1204,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-10-15,medium,true,,28,false,true,38,synthetic_seed_42
+HIST-1205,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-10-25,critical,true,,53,true,true,17,synthetic_seed_42
+HIST-1206,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-07-22,critical,true,,34,true,true,41,synthetic_seed_42
+HIST-1207,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-06-27,high,true,,29,true,true,39,synthetic_seed_42
+HIST-1208,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-10-10,medium,false,No ICU bed available,53,true,,,synthetic_seed_42
+HIST-1209,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-06-07,high,true,,49,true,true,39,synthetic_seed_42
+HIST-1210,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-08-21,critical,true,,42,false,true,38,synthetic_seed_42
+HIST-1211,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-09-29,high,true,,45,true,true,37,synthetic_seed_42
+HIST-1212,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-08-05,medium,false,No ICU bed available,39,true,,,synthetic_seed_42
+HIST-1213,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-07-31,medium,true,,32,true,true,31,synthetic_seed_42
+HIST-1214,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-10-06,high,true,,40,true,true,39,synthetic_seed_42
+HIST-1215,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-11-05,medium,true,,47,true,true,28,synthetic_seed_42
+HIST-1216,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-10-13,high,true,,37,false,true,36,synthetic_seed_42
+HIST-1217,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-09-08,critical,true,,36,true,true,28,synthetic_seed_42
+HIST-1218,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-11-08,medium,true,,52,true,true,31,synthetic_seed_42
+HIST-1219,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-11-12,medium,true,,46,false,true,26,synthetic_seed_42
+HIST-1220,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-06-17,high,true,,25,false,true,38,synthetic_seed_42
+HIST-1221,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-08-20,critical,false,CT scanner maintenance,40,true,,,synthetic_seed_42
+HIST-1222,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-08-13,medium,false,No ICU bed available,47,false,,,synthetic_seed_42
+HIST-1223,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-09-20,critical,false,Specialist unavailable,22,false,,,synthetic_seed_42
+HIST-1224,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-11-25,high,true,,56,false,true,34,synthetic_seed_42
+HIST-1225,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-11-02,critical,true,,34,true,true,32,synthetic_seed_42
+HIST-1226,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-09-23,high,true,,46,true,true,48,synthetic_seed_42
+HIST-1227,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-08-30,high,true,,44,true,true,44,synthetic_seed_42
+HIST-1228,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-09-12,medium,true,,44,false,false,,synthetic_seed_42
+HIST-1229,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-07-07,critical,true,,44,false,true,38,synthetic_seed_42
+HIST-1230,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-09-01,medium,true,,28,true,true,19,synthetic_seed_42
+HIST-1231,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-12-13,low,true,,35,true,false,,synthetic_seed_42
+HIST-1232,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-06-07,high,true,,46,true,true,34,synthetic_seed_42
+HIST-1233,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-09-23,medium,true,,46,true,false,,synthetic_seed_42
+HIST-1234,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-07-22,medium,true,,47,false,true,30,synthetic_seed_42
+HIST-1235,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-11-22,critical,true,,35,false,true,26,synthetic_seed_42
+HIST-1236,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-08-16,critical,false,CT scanner maintenance,32,false,,,synthetic_seed_42
+HIST-1237,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-07-02,critical,true,,29,false,true,35,synthetic_seed_42
+HIST-1238,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-09-28,critical,true,,46,true,false,,synthetic_seed_42
+HIST-1239,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-12-02,high,true,,43,true,true,39,synthetic_seed_42
+HIST-1240,H6,"Aditya Birla Memorial Hospital, Chinchwad",2026-06-19,high,true,,45,false,true,36,synthetic_seed_42

@@ -1,0 +1,506 @@
+[
+ {
+  "id": "H01",
+  "name": "Shivajinagar Lifeline Trauma Centre",
+  "locality": "Shivajinagar",
+  "lat": 18.5308,
+  "lon": 73.8475,
+  "level": "L1",
+  "beds": 42,
+  "capabilities": [
+   "TRAUMA",
+   "CT",
+   "NEURO",
+   "ORTHO",
+   "ICU"
+  ],
+  "simultaneousCapacity": 2,
+  "declared": {
+   "TRAUMA": true,
+   "CT": true,
+   "NEURO": true,
+   "ORTHO": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 25,
+  "phone": "+91-20-34885976"
+ },
+ {
+  "id": "H02",
+  "name": "Deccan Riverside Multispeciality",
+  "locality": "Deccan Gymkhana",
+  "lat": 18.5167,
+  "lon": 73.8414,
+  "level": "L2",
+  "beds": 30,
+  "capabilities": [
+   "TRAUMA",
+   "CT",
+   "CARDIAC",
+   "ICU"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "TRAUMA": true,
+   "CT": true,
+   "CARDIAC": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 8,
+  "phone": "+91-20-53595345"
+ },
+ {
+  "id": "H03",
+  "name": "Kothrud Neuro & Spine Institute",
+  "locality": "Kothrud",
+  "lat": 18.5074,
+  "lon": 73.8077,
+  "level": "L2",
+  "beds": 24,
+  "capabilities": [
+   "NEURO",
+   "CT",
+   "ICU"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "NEURO": true,
+   "CT": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 45,
+  "phone": "+91-20-40089164"
+ },
+ {
+  "id": "H04",
+  "name": "Aundh Crescent Hospital",
+  "locality": "Aundh",
+  "lat": 18.559,
+  "lon": 73.8079,
+  "level": "L2",
+  "beds": 28,
+  "capabilities": [
+   "TRAUMA",
+   "CT",
+   "ORTHO",
+   "ICU"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "TRAUMA": true,
+   "CT": true,
+   "ORTHO": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 15,
+  "phone": "+91-20-54069639"
+ },
+ {
+  "id": "H05",
+  "name": "Baner Hillside Medical Centre",
+  "locality": "Baner",
+  "lat": 18.5642,
+  "lon": 73.7769,
+  "level": "L3",
+  "beds": 18,
+  "capabilities": [
+   "ORTHO",
+   "PAEDS"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "ORTHO": true,
+   "PAEDS": true
+  },
+  "declaredUpdatedMinutesAgo": 90,
+  "phone": "+91-20-37866071"
+ },
+ {
+  "id": "H06",
+  "name": "Hinjewadi TechPark Emergency Hospital",
+  "locality": "Hinjewadi Phase 1",
+  "lat": 18.5913,
+  "lon": 73.7389,
+  "level": "L2",
+  "beds": 26,
+  "capabilities": [
+   "TRAUMA",
+   "CT",
+   "ICU"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "TRAUMA": true,
+   "CT": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 45,
+  "phone": "+91-20-47059509"
+ },
+ {
+  "id": "H07",
+  "name": "Wakad Sunrise Hospital",
+  "locality": "Wakad",
+  "lat": 18.599,
+  "lon": 73.762,
+  "level": "L3",
+  "beds": 16,
+  "capabilities": [
+   "ORTHO",
+   "CARDIAC"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "ORTHO": true,
+   "CARDIAC": true
+  },
+  "declaredUpdatedMinutesAgo": 3,
+  "phone": "+91-20-36908676"
+ },
+ {
+  "id": "H08",
+  "name": "Pimpri Industrial Trauma Hospital",
+  "locality": "Pimpri",
+  "lat": 18.6279,
+  "lon": 73.8009,
+  "level": "L1",
+  "beds": 38,
+  "capabilities": [
+   "TRAUMA",
+   "CT",
+   "BURNS",
+   "ORTHO",
+   "ICU"
+  ],
+  "simultaneousCapacity": 2,
+  "declared": {
+   "TRAUMA": true,
+   "CT": true,
+   "BURNS": true,
+   "ORTHO": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 90,
+  "phone": "+91-20-32159709"
+ },
+ {
+  "id": "H09",
+  "name": "Chinchwad Saraswati Hospital",
+  "locality": "Chinchwad",
+  "lat": 18.6446,
+  "lon": 73.7922,
+  "level": "L2",
+  "beds": 22,
+  "capabilities": [
+   "CT",
+   "CARDIAC",
+   "PAEDS",
+   "ICU"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "CT": true,
+   "CARDIAC": true,
+   "PAEDS": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 8,
+  "phone": "+91-20-53741958"
+ },
+ {
+  "id": "H10",
+  "name": "Nigdi Pradhikaran General",
+  "locality": "Nigdi",
+  "lat": 18.6512,
+  "lon": 73.77,
+  "level": "L3",
+  "beds": 20,
+  "capabilities": [
+   "TRAUMA",
+   "ORTHO"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "TRAUMA": true,
+   "ORTHO": true
+  },
+  "declaredUpdatedMinutesAgo": 180,
+  "phone": "+91-20-48627825"
+ },
+ {
+  "id": "H11",
+  "name": "Bhosari MIDC Care Hospital",
+  "locality": "Bhosari",
+  "lat": 18.629,
+  "lon": 73.848,
+  "level": "L3",
+  "beds": 14,
+  "capabilities": [
+   "TRAUMA",
+   "BURNS"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "TRAUMA": true,
+   "BURNS": true
+  },
+  "declaredUpdatedMinutesAgo": 25,
+  "phone": "+91-20-30173276"
+ },
+ {
+  "id": "H12",
+  "name": "Yerwada Riverview Hospital",
+  "locality": "Yerwada",
+  "lat": 18.552,
+  "lon": 73.889,
+  "level": "L2",
+  "beds": 24,
+  "capabilities": [
+   "TRAUMA",
+   "CT",
+   "CARDIAC",
+   "ICU"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "TRAUMA": true,
+   "CT": true,
+   "CARDIAC": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 180,
+  "phone": "+91-20-46797394"
+ },
+ {
+  "id": "H13",
+  "name": "Viman Nagar Skyline Hospital",
+  "locality": "Viman Nagar",
+  "lat": 18.5679,
+  "lon": 73.9143,
+  "level": "L2",
+  "beds": 30,
+  "capabilities": [
+   "CT",
+   "NEURO",
+   "CARDIAC",
+   "ICU"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "CT": true,
+   "NEURO": true,
+   "CARDIAC": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 15,
+  "phone": "+91-20-48284295"
+ },
+ {
+  "id": "H14",
+  "name": "Kharadi Eon Multispeciality",
+  "locality": "Kharadi",
+  "lat": 18.5515,
+  "lon": 73.9476,
+  "level": "L2",
+  "beds": 26,
+  "capabilities": [
+   "TRAUMA",
+   "CT",
+   "ORTHO",
+   "ICU"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "TRAUMA": true,
+   "CT": true,
+   "ORTHO": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 15,
+  "phone": "+91-20-54967789"
+ },
+ {
+  "id": "H15",
+  "name": "Wagholi Highway Trauma Unit",
+  "locality": "Wagholi",
+  "lat": 18.58,
+  "lon": 73.98,
+  "level": "L3",
+  "beds": 12,
+  "capabilities": [
+   "TRAUMA",
+   "ORTHO"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "TRAUMA": true,
+   "ORTHO": true
+  },
+  "declaredUpdatedMinutesAgo": 15,
+  "phone": "+91-20-66504507"
+ },
+ {
+  "id": "H16",
+  "name": "Hadapsar Magarpatta Hospital",
+  "locality": "Hadapsar",
+  "lat": 18.5089,
+  "lon": 73.926,
+  "level": "L1",
+  "beds": 40,
+  "capabilities": [
+   "TRAUMA",
+   "CT",
+   "NEURO",
+   "BURNS",
+   "ICU"
+  ],
+  "simultaneousCapacity": 2,
+  "declared": {
+   "TRAUMA": true,
+   "CT": true,
+   "NEURO": true,
+   "BURNS": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 180,
+  "phone": "+91-20-53334753"
+ },
+ {
+  "id": "H17",
+  "name": "Kondhwa Greenfield Hospital",
+  "locality": "Kondhwa",
+  "lat": 18.4775,
+  "lon": 73.891,
+  "level": "L3",
+  "beds": 16,
+  "capabilities": [
+   "ORTHO",
+   "PAEDS",
+   "CARDIAC"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "ORTHO": true,
+   "PAEDS": true,
+   "CARDIAC": true
+  },
+  "declaredUpdatedMinutesAgo": 8,
+  "phone": "+91-20-23314689"
+ },
+ {
+  "id": "H18",
+  "name": "Katraj Ghat Emergency Hospital",
+  "locality": "Katraj",
+  "lat": 18.4529,
+  "lon": 73.865,
+  "level": "L2",
+  "beds": 22,
+  "capabilities": [
+   "TRAUMA",
+   "CT",
+   "ORTHO",
+   "ICU"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "TRAUMA": true,
+   "CT": true,
+   "ORTHO": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 180,
+  "phone": "+91-20-21595241"
+ },
+ {
+  "id": "H19",
+  "name": "Swargate Central Hospital",
+  "locality": "Swargate",
+  "lat": 18.5018,
+  "lon": 73.8636,
+  "level": "L1",
+  "beds": 36,
+  "capabilities": [
+   "TRAUMA",
+   "CT",
+   "NEURO",
+   "CARDIAC",
+   "PAEDS",
+   "ICU"
+  ],
+  "simultaneousCapacity": 2,
+  "declared": {
+   "TRAUMA": true,
+   "CT": true,
+   "NEURO": true,
+   "CARDIAC": true,
+   "PAEDS": true,
+   "ICU": true
+  },
+  "declaredUpdatedMinutesAgo": 180,
+  "phone": "+91-20-61426230"
+ },
+ {
+  "id": "H20",
+  "name": "Camp Cantonment Hospital",
+  "locality": "Camp",
+  "lat": 18.5158,
+  "lon": 73.879,
+  "level": "L2",
+  "beds": 20,
+  "capabilities": [
+   "CARDIAC",
+   "CT",
+   "BURNS"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "CARDIAC": true,
+   "CT": true,
+   "BURNS": true
+  },
+  "declaredUpdatedMinutesAgo": 180,
+  "phone": "+91-20-66707898"
+ },
+ {
+  "id": "H21",
+  "name": "Sinhagad Road Navshakti Hospital",
+  "locality": "Vadgaon Budruk",
+  "lat": 18.467,
+  "lon": 73.823,
+  "level": "L3",
+  "beds": 14,
+  "capabilities": [
+   "TRAUMA",
+   "ORTHO"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "TRAUMA": true,
+   "ORTHO": true
+  },
+  "declaredUpdatedMinutesAgo": 45,
+  "phone": "+91-20-29176425"
+ },
+ {
+  "id": "H22",
+  "name": "Warje Highway Care Centre",
+  "locality": "Warje",
+  "lat": 18.484,
+  "lon": 73.803,
+  "level": "L2",
+  "beds": 18,
+  "capabilities": [
+   "TRAUMA",
+   "CT",
+   "ORTHO"
+  ],
+  "simultaneousCapacity": 1,
+  "declared": {
+   "TRAUMA": true,
+   "CT": true,
+   "ORTHO": true
+  },
+  "declaredUpdatedMinutesAgo": 180,
+  "phone": "+91-20-69704778"
+ }
+]

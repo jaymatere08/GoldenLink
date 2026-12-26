@@ -1,7 +1,0 @@
-hospital_id,hospital_name,cases_evaluated,acceptance_rate,avg_ack_time_sec,ack_speed_score,readiness_freshness_rate,handover_completion_rate,ontime_handover_rate,avg_handover_min,trust_score,trust_tier,data_note
-H4,Deenanath Mangeshkar Hospital,40,0.9,26.6,0.846,0.975,0.972,0.943,28.4,90.0,High,Computed from synthetic history dataset (seed 42)
-H1,"Sassoon General Hospital, Pune",40,0.9,34.9,0.735,0.85,0.972,0.857,33.5,84.9,High,Computed from synthetic history dataset (seed 42)
-H2,Ruby Hall Clinic,40,0.925,27.9,0.828,0.65,0.865,0.875,30.3,82.1,High,Computed from synthetic history dataset (seed 42)
-H6,"Aditya Birla Memorial Hospital, Chinchwad",40,0.85,40.4,0.661,0.6,0.882,0.9,34.3,76.3,Medium,Computed from synthetic history dataset (seed 42)
-H3,Jehangir Hospital,40,0.575,54.5,0.473,0.775,0.87,0.85,34.6,67.5,Medium,Computed from synthetic history dataset (seed 42)
-H5,"Sahyadri Hospital, Deccan",40,0.775,59.4,0.409,0.575,0.839,0.615,39.4,65.6,Medium,Computed from synthetic history dataset (seed 42)

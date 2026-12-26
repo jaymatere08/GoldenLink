@@ -1,1142 +1,843 @@
-# **GoldenLink: Coordination Before Arrival** 
+# **GoldenLink: Coordination Before Arrival**
 
-A failure-aware decision-support platform that connects crash reporting, ambulance selection and hospital readiness into one time-stamped response, from the first report to confirmed hospital handover. 
+A failure-aware, real-time coordination platform for Pune that connects crash reporting, ambulance selection and hospital readiness into one plan, from the first report to confirmed hospital handover. Version 3 (Java Edition) runs on Pune's real road network, plans with Monte Carlo reliability, counts down the golden hour, and coordinates several crashes at once.
 
 |**Field**|**Details**|
 |---|---|
 |**Theme**|Emergency Care that Saves Crash Victims|
 |**Team**|Delulu Dynamics, Pune Institute of Computer Technology (PICT), Pune, Maharashtra|
-|**Status**|Working web prototype with synthetic Pune data, deployed on Vercel with an optional Spring Boot API.<br>Reference evaluation complete. Field pilot not yet started.|
-|**Stack**|HTML/CSS/JS, Leaflet, OSRM, Esri World Topo / OSM France tiles, Python 3, Java 17, Spring Boot 3.3.5,<br>Maven, H2|
+|**Status**|Working full-stack prototype (v3, Pune Edition) with a real OpenStreetMap road graph and synthetic hospital data.<br>Digital-twin evaluation (B0 to B7, 1,900 simulated crashes) complete. Field pilot not yet started.|
+|**Stack**|Java 17, Spring Boot 3.3.5, WebSocket (STOMP), JGraphT, Apache Commons Math 3, React 18, Vite 5, Leaflet, Python 3|
 |**Repository**|https://github.com/jaymatere08/GoldenLink|
 |**Licence**|No LICENSE file included yet|
 
+**Safety notice.** GoldenLink is a decision-support system. It is not connected to 112 ERSS, 108 EMS, PM-RAHAT, police, real ambulance fleets, hospital information systems or live traffic feeds. The road network is real OpenStreetMap data, but all hospital names, ambulances, acceptance behaviour and hospital histories in this repository are synthetic and labelled as test data. GoldenLink does not diagnose injuries, perform medical triage or dispatch resources autonomously: the urgency level is chosen by the operator from a checklist. It must not be used for real emergency response. For real emergencies, call **108** or **112**.
 
+## **Contents**
 
-**Safety notice.** GoldenLink is a decision-support system. It is not connected to 112 ERSS, 108 EMS, PM-RAHAT, police, real ambulance fleets, hospital information systems or live traffic feeds. All names, locations, travel times, acceptance behaviour and hospital histories in this repository are synthetic Pune data and labelled as test data. GoldenLink does not diagnose injuries, perform medical triage or dispatch resources autonomously. It must not be used for real emergency response. For real emergencies, call **108** or **112** . 
+|**Section**|**Title**|
+|---|---|
+|—|[Results at a glance](#results-at-a-glance)|
+|—|[Executive summary](#executive-summary)|
+|1|[Theme and problem](#1-theme-and-problem)|
+|2|[Solution overview](#2-solution-overview)|
+|3|[How it works](#3-how-it-works)|
+|4|[Setup and run](#4-setup-and-run)|
+|5|[Data and components](#5-data-and-components)|
+|6|[Results](#6-results)|
+|7|[Demo and pitch links](#7-demo-and-pitch-links)|
+|8|[Roadmap, pilot and risks](#8-roadmap-pilot-and-risks)|
+|9|[Team](#9-team)|
+|10|[References](#10-references)|
+|Appendix A|[Glossary](#appendix-a-glossary)|
 
-## **Contents** 
+## **Results at a Glance**
 
-|**Section**|**Title**|**Source Page**|
-|---|---|---|
-|—|GoldenLink: Coordination Before Arrival|1|
-|—|Results at a glance|2|
-|—|Executive summary|2|
-|1|Theme and problem|2|
-|2|Solution overview|3|
-|3|How it works|5|
-|4|Setup and run|15|
-|5|Data and components|17|
-|6|Results|20|
-|7|Demo and pitch links|25|
-|8|Roadmap, pilot and risks|25|
-|9|Team|26|
-|10|References|27|
-|Appendix A|Glossary|27|
+All 1,900 simulated crashes (1,000 single crashes and 300 three-crash pile-ups), today's practice (B0) against the full GoldenLink system (B7):
 
-
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 1 of 28 
-
-## **Results at a Glance** 
-
-|**Measure**|**Baseline**<br>**(B0)**|**GoldenLink**<br>**(B4)**|**Change, Paired with 95% CI**|
+|**Measure**|**Baseline (B0)**|**GoldenLink (B7)**|**Change, Paired with 95% CI**|
 |---|---|---|---|
-|Incidents with a failed destination|62.7%|16.7%|−46.0 points (−49.2 to −42.7)|
-|Median time from report to hospital|10.6 min|4.8 min|−5.8 min (−6.2 to −5.3), a 55%|
-|acceptance|||reduction|
-|Handover within 40 minutes|34.2%|36.5%|+2.3 points (+1.3 to +3.4)|
-|Median time from report to handover|45.9 min|44.9 min|−0.95 min (−1.66 to −0.53)|
-|90th percentile time to handover|79.9 min|77.6 min|−2.3 min (point estimate)|
+|Crashes that hit a dead end (hospital refusal at the door)|37.7%|0.5%|−37.2 points (−39.4 to −35.0)|
+|Median time from report to hospital handover|32.7 min|29.6 min|−3.1 min (−3.9 to −2.2)|
+|90th percentile (worst-case) time to handover|63.5 min|49.6 min|−13.9 min (−16.1 to −11.8)|
+|Handover within the urgency target|55.5%|63.8%|+8.3 points (+6.8 to +9.7)|
+|Pile-ups with two crews sent to the same patient|99.3%|0%|Eliminated by joint planning|
 
+_Evaluation: digital twin on the real Pune road graph (84,561 junctions), seed 20261226, common random numbers across configurations, paired bootstrap with 1,000 resamples. These are model estimates under the assumptions in Section 6. They are not clinical outcomes._
 
+## **Executive Summary**
 
-_Evaluation: 1,000 seeded incidents per configuration (seed 42), common random numbers across configurations, paired bootstrap with 2,000 resamples. These are model estimates under the assumptions in Section 6. They are not clinical outcomes._ 
+Road crashes in India killed 1,77,175 people in 2024, and deaths per 100 accidents rose from 21.6 in 2005 to 36.3 in 2024. In the minutes after a crash, three decisions are made in sequence by different people with different information: where the victim is, which ambulance goes, and which hospital will accept the patient. Today these decisions are often made separately. The nearest hospital may not be able to treat the injury, and acceptance is confirmed only when the ambulance arrives at the door.
 
-## **Executive Summary** 
+GoldenLink treats the response as one plan. Before an ambulance moves, it asks the hospital that is most likely to say yes, judged by capability, live status and 12 months of acceptance history. It scores every ambulance-and-hospital pair with a Monte Carlo reliability engine, keeps a backup ambulance and a pre-alerted backup hospital ready, detects silent units and silent hospitals in about a minute, tightens its alerts as the golden hour runs down, and plans simultaneous crashes jointly so that no two crews are sent to the same patient. Human operators confirm every critical decision.
 
-Road crashes in India kill about 1.8 lakh people a year. In the minutes after a crash, the response depends on three decisions made in sequence by different people with different information: where the victim is, which ambulance goes, and which hospital will accept the patient. Today these decisions are often made separately. The nearest hospital may not be able to treat the injury, and the acceptance is confirmed only after the ambulance has set out. 
+In a digital twin of 1,900 simulated Pune crashes, GoldenLink cuts dead ends from 37.7% to 0.5%, cuts the worst-case (90th percentile) time to handover by 13.9 minutes and removes double dispatch in pile-ups. Travel time, which coordination does not change, remains the main constraint: the 10-minute Platinum target is not reachable in any configuration, because reaching the scene alone takes about 8 minutes. The pilot we propose tests these effects against real incidents.
 
-GoldenLink treats the response as one plan. It ranks complete ambulance-and-hospital chains by their estimated chance of handover within a target time, keeps a reviewed backup ready, detects failures as they happen, and records every step in a time-stamped timeline. Human operators make every critical decision. 
+## **1. Theme and Problem**
 
-In a reference corridor model, GoldenLink reduces incidents with a failed destination by 46 percentage points and halves the time to hospital acceptance. It also modestly increases the share of handovers within 40 minutes. Travel time, which coordination does not change, is the main constraint, and fleet size is the largest lever. The pilot we propose tests these effects against real incidents. 
+**Theme:** Emergency Care that Saves Crash Victims.
 
-## **1. Theme and Problem** 
-
-**Theme:** Emergency Care that Saves Crash Victims. 
-
-After a road crash, the response chain often breaks between the first report and hospital handover. Responders must locate the victim with incomplete information, find an ambulance that is free, and obtain acceptance from a hospital whose published status may be out of date. A single failed step restarts the search, and the nearest hospital is frequently not the one able to receive the patient. 
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 2 of 28 
+After a road crash, the response chain often breaks between the first report and hospital handover. Responders must locate the victim with incomplete information, find an ambulance that is free, and obtain acceptance from a hospital whose published status may be out of date. A single failed step restarts the search, and the nearest hospital is frequently not the one able to receive the patient. When several crashes happen close together, control rooms that plan each one separately can send the same ambulance twice.
 
 |**Aspect**|**Description**|
 |---|---|
-|**Scale**|The Ministry of Road Transport and Highways (MoRTH) recorded 4,87,707 road accidents, 4,71,441 injuries<br>and 1,77,175 deaths in India in 2024, a rate of 36.3 deaths per 100 reported accidents. National and State<br>Highways accounted for about 52.2% of accidents and 58.8% of deaths. Government summaries of the<br>evidence estimate that about half of road-crash deaths could be averted if victims reach hospital within the<br>first hour.|
-|**Who is at**<br>**risk**|Two-wheeler riders, pedestrians, passengers and other motorists injured on urban corridors and on National<br>and State Highways.|
-|**Who**<br>**responds**|Witnesses and bystanders, control-room operators, ambulance crews and hospital emergency desks.|
-|**Where**<br>**and when**|On highway stretches where a caller knows a road number or kilometre marker but no street address, mobile<br>data may be unreliable, and the nearest trauma-capable hospital may be far away. The period of concern runs<br>from the collision until the patient is handed over. The design case is a night-time two-wheeler crash on a<br>highway stretch with weak coverage.|
-|**Scope**|GoldenLink does not prevent collisions, diagnose injuries or deliver treatment. Its scope begins when an<br>incident is reported and ends when an authorised receiving facility has accepted the patient and the handover<br>is recorded.|
+|**Scale**|The Ministry of Road Transport and Highways (MoRTH) recorded 4,87,707 road accidents, 4,71,441 injuries and 1,77,175 deaths in India in 2024, a rate of 36.3 deaths per 100 reported accidents (21.6 in 2005). Government summaries of the evidence estimate that about half of road-crash deaths could be averted if victims reach hospital within the first hour.|
+|**Who is at risk**|Two-wheeler riders, pedestrians, passengers and other motorists injured on Pune's city roads and on the NH48 and NH65 corridors.|
+|**Who responds**|Witnesses and bystanders, control-room operators, ambulance crews and hospital emergency desks.|
+|**Where and when**|Across the Pune Metropolitan Region (Pune city, PCMC, Hinjewadi, Hadapsar, Wagholi, Katraj), where traffic peaks at 09:00–11:30 and 17:30–21:00, and on highway stretches where a caller knows a km marker but no street address. The design case is a night-time crash on a busy arterial road, followed by a pile-up of three crashes within 1.5 km.|
+|**Scope**|GoldenLink does not prevent collisions, diagnose injuries or deliver treatment. Its scope begins when an incident is reported and ends when an accepting hospital has received the patient and the handover is recorded.|
 
+## **2. Solution Overview**
 
+GoldenLink is a real-time web platform for authorised people in the response chain.
 
-## **2. Solution Overview** 
+- **Locates** a crash from the phone's GPS, a tap on the map, or a highway km marker (NH48, NH65). The pin snaps to the nearest street on the real road graph. Reports are queued offline and resent when the connection returns.
+- **Asks the hospital first.** A request goes to the chosen hospital at dispatch, and the hospital accepts or declines from its own screen before the ambulance arrives.
+- **Plans for reliability, not distance.** Every ambulance-and-hospital pair is scored with 400 Monte Carlo samples of travel time, scene time, ambulance failure and hospital acceptance. The plan shows its chance of success and its worst-case time.
+- **Separates what a hospital declares from how it behaves.** Declared status loses weight as it ages, and learned acceptance comes from a Bayesian (Beta) model of the hospital's history.
+- **Keeps a backup ready.** Every confirmed plan carries a backup ambulance and a pre-alerted backup hospital, and switches with one operator confirmation.
+- **Counts down the golden hour.** Three urgency levels (Platinum, Golden Hour, Standard) set the target. As time runs out, alerts tighten and the planner weighs speed more heavily.
+- **Coordinates pile-ups.** Simultaneous crashes are planned jointly so that one ambulance is never claimed twice and Platinum patients are protected.
+- **Monitors the active plan** (RescuePulse) and raises alerts for silent ambulances, silent or declining hospitals, ETA drift, reliability drops and resource contention.
+- **Updates every screen live** over WebSocket, and records every step in an append-only timeline.
 
-GoldenLink is a web-based coordination platform for authorised people in the response chain. 
-
-- Locates a crash from GPS or from a highway identifier and kilometre marker. Reports are saved offline and sent when connectivity returns. 
-
-- Ranks complete ambulance-and-hospital chains by estimated on-time handover probability, not by distance alone. 
-
-- Separates what a hospital declares, when it last confirmed that, and how it answered this incident. Stale information is marked unconfirmed and is never counted as capacity. 
-
-- Prepares a reviewed backup plan while the primary plan runs, and switches only with operator confirmation. 
-
-- Monitors the active plan and raises alerts for missing acknowledgements, silent ambulances, changed hospital readiness and route delays. 
-
-- Records every action in an append-only, time-stamped timeline that also supplies the evidence for evaluation. 
-
-### **Users** 
+### **Users**
 
 |**User**|**Uses GoldenLink to**|
 |---|---|
-|Reporter (witness, bystander)|Send a crash report by web form, offline queue or SMS|
-|Control-room operator|Verify the incident, confirm or edit the plan, and handle alerts|
-|Hospital emergency staff|Update readiness; accept, decline or question a request|
+|Reporter (witness, bystander)|Share their location and send a crash report with tap-to-choose injury details|
+|Control-room operator|Verify the incident, set the urgency, confirm the plan, accept suggested swaps and handle alerts|
+|Hospital emergency staff|Accept or decline requests, see patients on the way and keep services up to date|
+|Ambulance crew|Receive the job and route, report each step, share live GPS and report a breakdown|
+|Evaluator or auditor|Run the digital twin, export results and review the timeline|
 
+### **Prototype Views (Four Pages in One App)**
 
+The React app has a separate page for each role, switched from the top navigation. All pages share one live world snapshot pushed over WebSocket every 500 ms, so a change on one screen appears on every other screen, on any device on the same network.
 
-GoldenLink: Coordination Before Arrival — README 
+|**Page**|**Address**|**What It Provides**|
+|---|---|---|
+|**Home**|`#/`|Overview and role selection|
+|**Reporter**|`#/report`|"Use my current location" (browser Geolocation, rejected outside Pune), tap-the-map pin, highway km-marker option, tap chips for injuries instead of typing, offline queue with idempotent resend, and live status for the reporter.|
+|**Control Room**|`#/control`|Live Pune map with active and backup routes, incident list, plain-language plan cards ("Chance of success", "Handover in ~X min", "Worst case"), formula details under "Why this plan?", golden-hour ring, alerts, and "Suggested swap" cards for pile-ups.|
+|**Hospital**|`#/hospital`|Big Accept / Can't take cards for incoming requests, patients on the way with ETA, and tap-to-toggle available services.|
+|**Ambulance**|`#/ambulance`|One big button per step (arrived → loaded → at hospital → handed over), route and ETA, a breakdown button, and "Share my live location", which replaces the simulator with the phone's GPS for that unit.|
 
-Page 3 of 28 
+### **What Is New**
 
-|**User**|**Uses GoldenLink to**|
-|---|---|
-|Ambulance crew|Receive the assignment, report status and share position|
-|Evaluator or auditor|Run simulations, export results and review the timeline|
+1. **Ask before you move.** Most dispatch workflows find out at the hospital door whether the patient can be received. GoldenLink sends the request at dispatch and routes to a hospital that has already said yes.
+2. **Reliability-ranked plans.** Plans are ranked by their simulated chance of an accepted handover within target and by their worst-case (p90) time, not by distance alone.
+3. **Behavioural readiness.** Each hospital has a Beta posterior per capability and time band, learned from its history and shrunk towards its overall rate when data is thin, with a 90% credible interval shown to the operator.
+4. **Golden-hour countdown.** The remaining fraction of the target drives an urgency multiplier that tightens alerts and shifts the plan score towards speed.
+5. **Inter-incident deconfliction.** A joint solver plans simultaneous crashes together under capacity and Platinum-protection rules, within a 500 ms budget.
+6. **Failure-aware backup.** A backup ambulance and a pre-alerted backup hospital are lined up with the primary plan, and failures are detected automatically.
 
-
-
-### **Prototype Views (Four Views in One App)** 
-
-All four operational views live inside `index.html` and sync live across open tabs through 
-
-`BroadcastChannel('goldenlink')` and `localStorage` . 
-
-|**View**|**What It Provides**|
-|---|---|
-|**Reporter**|Drop a pin on the Pune map by GPS, click-to-pin or highway presets (<br>`NH48` ,<br>`NH65` ,<br>`NH60` ,<br>`NH548` ,<br>`Satara Rd` ) with kilometre marker and lane notes. Includes a simulated offline queue and mock SMS<br>fallback text.|
-|**Control**<br>**Room**|KPI command strip (Open incidents, Action required, Units available, Open alerts), a searchable and<br>filterable incident queue, a live Pune map with active and backup routes, and a tabbed workbench (Details,<br>Hospital Match, Alerts, Log, Trust Scores).|
-|**Hospital**|Incoming case view with Accept, Decline (with reason) and Request info actions, live capability readiness<br>toggles (Confirmed, Ageing, Unconfirmed) and the historical trust score badge.|
-|**Ambulance**|Unit selector (<br>`A1`to<br>`A5` ), active route and ETA, simulated or device GPS telemetry, playback speed<br>control (1x to 20x), unit status updates and out-of-service reporting.|
-
-
-
-### **What Is New** 
-
-1. **Whole-response matching.** Most dispatch workflows choose an ambulance and a hospital as two separate decisions. GoldenLink scores each complete chain, including the fallback hospital, as one plan. 
-
-2. **Failure-aware backup.** The primary plan and its backup are chosen together. The backup must not share a hospital or route dependency with the primary, so the two are unlikely to fail for the same reason. 
-
-3. **Highway-first location.** Incidents are located from a road number and kilometre marker, with GPS used when it is reliable and an SMS fallback when data is weak. 
-
-4. **Explainable reliability.** Each plan shows its estimated chance of handover within the target time and the factors behind it. Estimates are labelled as estimates, not guarantees. 
-
-5. **Authorised, audited emergency profile.** Consented medical details are visible only to authorised hospital staff for a care-related purpose. Every access is logged. 
-
-### **Alignment with National Programmes** 
+### **Alignment with National Programmes**
 
 |**Programme or System**|**How GoldenLink Aligns**|**Status**|
 |---|---|---|
-|112 Emergency Response|Incident intake and status feed, so that reports|Integration designed; prototype|
-|Support System (ERSS)|are coordinated from the first call|uses a simulated feed|
-|PM-RAHAT (Section 162, Motor|Timeline and acceptance evidence for designated|Integration designed; pilot|
-|Vehicles Act)|hospitals and the digital trail for treatment|would test interoperability|
+|112 Emergency Response Support System (ERSS)|Incident intake and status feed, so that reports are coordinated from the first call|Integration designed; prototype uses simulated reports|
+|PM-RAHAT (Section 162, Motor Vehicles Act)|Timeline and acceptance evidence for designated hospitals and the digital trail for treatment|Integration designed; pilot would test interoperability|
+|Ayushman Bharat Digital Mission, Health Facility Registry|Facility identifiers and capability attributes for hospitals in the registry|Identifier mapping designed|
+|MoRTH electronic Detailed Accident Report (eDAR)|Incident enrichment with official accident records|Designed for the pilot stage|
 
+### **Scaling Path**
 
+The first deployment covers the Pune Metropolitan Region. Adding a district and then a state means building its road graph with `tools/build_dataset.py`, loading its hospitals and fleet, and connecting its feeds through the same interfaces. The planning logic does not change, so each expansion is a data and integration task rather than a redesign.
 
-GoldenLink: Coordination Before Arrival — README 
+## **3. How It Works**
 
-Page 4 of 28 
+### **3.1 System Context**
 
-|**Programme or System**|**How GoldenLink Aligns**|**Status**|
-|---|---|---|
-|Ayushman Bharat Digital|Facility identifiers and capability attributes for|Identifier mapping designed|
-|Mission, Health Facility Registry|hospitals in the registry||
-|MoRTH electronic Detailed|Incident enrichment with official accident|Designed for the pilot stage|
-|Accident Report (eDAR)|records||
+```mermaid
+flowchart LR
+    R[Reporter<br>witness / bystander] -- report: GPS, map pin, km marker --> GL
+    O[Control-room operator] -- verify, confirm, switch --> GL
+    H[Hospital emergency staff] -- accept, decline, services --> GL
+    A[Ambulance crew] -- steps, GPS, breakdown --> GL
+    E[Evaluator / auditor] -- digital twin, exports --> GL
+    GL((GoldenLink<br>Coordination Layer))
+    GL -. incident feed, planned .-> ERSS[112 ERSS]
+    GL -. claim trail, planned .-> PMR[PM-RAHAT / TMS]
+    GL -. facility IDs, planned .-> HFR[ABDM Health Facility Registry]
+    OSM[(OpenStreetMap<br>Pune road graph)] --> GL
+    TILES[Esri Light Gray Canvas tiles] --> GL
+```
 
+_Figure 1: System context. Actors use GoldenLink through web pages. External systems are shown as planned integrations; the OpenStreetMap road graph is bundled with the prototype and the map tiles are loaded at run time._
 
+### **3.2 Container Architecture**
 
-### **Scaling Path** 
+```mermaid
+flowchart TB
+    subgraph Browser["React 18 + Vite app (:5173)"]
+        P1[Reporter] --- P2[Control Room] --- P3[Hospital] --- P4[Ambulance]
+    end
+    subgraph Server["Spring Boot 3.3.5, Java 17 (:8080)"]
+        API[REST /api] --> WE[WorldEngine<br>250 ms tick]
+        WE --> PL[PlannerService<br>Monte Carlo]
+        PL --> RT[RoutingService<br>CSR Dijkstra + LRU]
+        PL --> RD[ReadinessService<br>Beta posteriors]
+        WE --> GH[GoldenHourService]
+        WE --> PU[RescuePulseEngine]
+        WE --> DC[JointAssignmentSolver]
+        WE --> SN[SnapshotService]
+        SN --> WS[STOMP /topic/world<br>every 500 ms]
+    end
+    Browser -- "REST /api (proxied)" --> API
+    WS -- "WebSocket /ws" --> Browser
+    DATA[(data/: road graph, hospitals,<br>ambulances, 31.5k-row history)] --> Server
+```
 
-The first deployment covers one highway corridor. Adding a district and then a state means loading its road graph and marker data and connecting its feeds through the same adapter interfaces. The planning logic does not change, so each expansion is a data and integration task rather than a redesign. 
-
-## **3. How It Works** 
-
-### **3.1 System Context** 
-
-**Figure 1: System Context** 
-
-
-
-<!-- Start of picture text -->
-ACTORS<br>re report: port: web web, , offline offline, , SMS SMS<br>Reporter (witness / bystander)<br>Control-room operator verif verify, y, confirm confirm, , switch switch<br>readiness readiness, , acce accept, pt, decline decline<br>Hospital emergency staff<br>Ambulance crew assi assignment, gnment, status status, , GPS GPS<br>Evaluator and auditor scenarios scenarios, , ex exports ports<br>GoldenLink<br>Coordination Layer<br>EXTERNAL SYSTEMS & DATA<br>incident feed incident feed<br>112 ERSS (integration planned)<br>alerts / claim trail alerts / claim trail<br>SMS gateway (mock) / PM-RAHAT<br>facilit facility y IDs IDs<br>ABDM Health Facility Registry<br>route and ETA re route and ETA requests quests<br>OSRM driving API / OpenStreetMap<br>ma map p tiles tiles<br>Esri / OSM France map tiles<br><!-- End of picture text -->
-
-Figure 1: System context. Actors use GoldenLink through web clients. External systems are shown as planned integrations or data sources; OSRM and the map tile providers are used by the prototype at run time. 
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 5 of 28 
-
-**3.2 Container Architecture** 
-
-**Figure 2: Container Architecture** 
-
-
-
-<!-- Start of picture text -->
-index.html: single-file web app<br>RescueGraph (ranking)<br>Reporter view<br>RescuePulse (rules)<br>Control Room view<br>Spring Boot REST + SSE (optional, :8080) Coordination service Live event service (SSE)<br>Hospital view<br>Trust scores<br>Ambulance view<br>H2 in-memory DB<br>BroadcastChannel + localStorage schema.sql + data.sql<br>synthetic data synthetic data<br>OSRM API, map tiles Python scripts and data/<br>routing, ETA and basemaps seed 42: history, trust scores<br><!-- End of picture text -->
-
-Figure 2: Container architecture. The four views run in one single-file web app that works on its own with sample data. An optional Spring Boot service adds REST and Server-Sent Events interfaces and an embedded H2 database. 
-
-|**Component**|**Responsibility**|
-|---|---|
-|Single-file web app<br>(<br>`index.html` )|Hosts the Reporter, Control Room, Hospital and Ambulance views. Uses Leaflet for maps and<br>syncs state across open tabs with<br>`BroadcastChannel`and<br>`localStorage` . Frontend state<br>persists per browser.|
-|Reporter view|Collects GPS, click-to-pin or highway preset location with kilometre marker and lane notes,<br>victims and scene observations. Simulated offline queue and mock SMS fallback text.|
-|Control-room view|KPI strip, incident queue, live map with active and backup routes, and the workbench (Details,<br>Hospital Match, Alerts, Log, Trust Scores). The only place where plans are confirmed or<br>switched.|
-|Hospital view|Incoming case card with Accept, Decline (with reason) and Request info actions, capability<br>readiness toggles and the trust score badge.|
-|Ambulance view|Unit selector (A1 to A5), active route and ETA, simulated or device GPS telemetry, playback<br>speed (1x to 20x), status updates and out-of-service reporting.|
-|Routing and ETA|Public OSRM driving API with a 4-second timeout; offline Haversine fallback. Used for unit-to-<br>scene and scene-to-hospital legs.|
-|Dispatch ranking<br>(RescueGraph)|Scores every available ambulance-and-hospital pair from 0 to 100 using adjustable weights<br>(Section 3.12). Also run server-side by the optional backend.|
-|RescuePulse|Rule engine that raises alerts for declined requests, missing acknowledgements, unavailable units,<br>delayed GPS, unconfirmed readiness, route delays and unclaimed reports.|
-|Optional Spring Boot<br>API|REST controllers for incidents, hospitals, ambulances, alerts, timeline and dashboard; Server-<br>Sent Events stream at<br>`/api/events` . Services:<br>`CoordinationService` ,|
-||`LiveEventService` ,<br>`RescueGraphService` ,<br>`RescuePulseService` .|
-
-
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 6 of 28 
+_Figure 2: Container architecture. The backend holds the whole world in memory behind one lock, advances it on a 250 ms tick and pushes a snapshot to every page over WebSocket._
 
 |**Component**|**Responsibility**|
 |---|---|
-|Embedded H2|In-memory store seeded with Pune hospitals, ambulances and trust scores. Data resets whenever|
-|database|the server restarts.|
-|Synthetic data scripts|Python scripts generate 240 hospital history cases and compute hospital trust scores (seed 42).|
+|React app (`frontend/`)|Hosts the Home, Reporter, Control Room, Hospital and Ambulance pages. Uses Leaflet for maps and `@stomp/stompjs` for live updates. Vite proxies `/api` and `/ws` to the backend.|
+|`RoadGraph`|Loads the real Pune OpenStreetMap graph (84,561 junctions, 190,467 directed edges) into a JGraphT directed weighted pseudograph, keeping the largest strongly connected component.|
+|`RoutingService`|Compressed Sparse Row (CSR) adjacency, binary-heap Dijkstra with lazy deletion, forward and reverse shortest-path trees, an LRU cache of 160 trees, road closures and a Pune time-of-day congestion factor.|
+|`LocationService`|Snaps a GPS fix or map pin to the nearest street and interpolates highway km markers (`NH48 km 12.4`) with an accuracy radius.|
+|`ReadinessService`|Builds a Beta(α, β) posterior per hospital, capability and time band from 12 months of synthetic history, with recency weighting and empirical-Bayes shrinkage. Learns from live outcomes.|
+|`PlannerService`|Monte Carlo plan reliability engine (400 seeded samples per candidate, common random numbers); ranks candidates by reliability and p90 ETA.|
+|`PlanManager`|Atomic confirm and switch, with one active plan per incident and one active assignment per ambulance.|
+|`GoldenHourService`|Urgency profiles, the urgency multiplier u, alert thresholds and scoring weights.|
+|`ConflictDetector` and `JointAssignmentSolver`|Detect ambulances claimed by several incidents and compute the joint-optimal assignment for pile-ups.|
+|`RescuePulseEngine`|Rule engine for alerts R0 to R17 (Section 3.12).|
+|`WorldEngine` and `ScenarioService`|The 250 ms simulation tick, the fleet and hospital-responder simulators, and scripted demo scenarios.|
+|`DigitalTwin`|Seeded hidden-truth twin for the B0 to B7 evaluation (runs only with `--goldenlink.twin.run=true`).|
+|`tools/`|Python: `build_dataset.py` (road graph and synthetic data) and `twin_report.py` (paired bootstrap results).|
 
+### **3.3 Deployment**
 
+```mermaid
+flowchart LR
+    subgraph Devices["Client devices (any modern browser)"]
+        CR[Control room<br>desktop] & HO[Hospital<br>desktop / tablet] & AM[Ambulance<br>phone] & RE[Reporter<br>phone]
+    end
+    Devices -- "HTTP :5173" --> V[Vite dev server<br>React app]
+    V -- "proxy /api, /ws" --> B[Spring Boot jar :8080<br>in-memory world]
+    B --> D[(data/ JSON + CSV)]
+```
 
-### **3.3 Deployment** 
+_Figure 3: Deployment. One Spring Boot jar and one Vite server. No database, Docker, Kafka or Redis is required for the prototype; Phase 6 of the plan replaces the in-memory state with PostgreSQL + PostGIS, Kafka and Redis._
 
-**Figure 3: Deployment on Vercel with an Optional Backend** 
-
-
-
-<!-- Start of picture text -->
-Client devices (any modern browser)<br>Control room (desktop) Hospital (desktop / tablet) Ambulance (phone / tablet) Reporter (phone / desktop)<br>HTTPS HTTPS /api (optional) /api (optional)<br>Vercel static hosting (zero build, output directory ./) Optional backend: localhost:8080 or Render / Railway<br>index.html (single-file web app) Spring Boot 3.3.5, Java 17<br>Reporter, Control Room, Hospital, Ambulance REST controllers, SSE /api/events<br>data/ and vercel.json (security headers) H2 in-memory database (resets on restart)<br>OSRM public driving API (4 s timeout, Haversine fallback) Esri World Topo / OpenStreetMap France tiles<br><!-- End of picture text -->
-
-Figure 3: Deployment. The frontend is a zero-build static site. The Spring Boot backend is optional; when it runs, the frontend detects _`/api/health`_ and mirrors key actions to the database. 
-
-No Docker Compose, `.env` file, React or npm build, PostgreSQL/PostGIS or Redis is required. The backend can run on `localhost:8080` or be deployed separately (for example on Render or Railway), in which case `window.GL_API_BASE = 'https://<your-backend>/api'` is defined before the main script block in `index.html` . 
-
-### **3.4 Response Sequence** 
-
-Figure 4: Response sequence from report to handover, including the failure branch handled by RescuePulse and the operator-approved switch. 
-
-|**Step**|**From**|**To**|**Action / Message**|
-|---|---|---|---|
-|1|Reporter|Control room (operator)|Crash report: GPS or km marker (offline queue)|
-|2|Control room (operator)|GoldenLink planner|Incident created; location resolved|
-|3|GoldenLink planner|Control room (operator)|Ranked plans with reliability and factors|
-|4|Control room (operator)|GoldenLink planner|Operator confirms primary and backup|
-|5|GoldenLink planner|Hospital H1|Hospital request (app); readiness reconfirmed if stale|
-|6|GoldenLink planner|Ambulance A2|Ambulance assignment and route|
-
-
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 7 of 28 
+### **3.4 Response Sequence**
 
 |**Step**|**From**|**To**|**Action / Message**|
 |---|---|---|---|
-|7|Hospital H1|GoldenLink planner|Accepted (before the ambulance reaches the hospital)|
-|8|Ambulance A2|GoldenLink planner|Position and crew status every 10 seconds|
-|9|GoldenLink planner|Ambulance A2|Depart after acceptance and on-scene time|
-|10|Ambulance A2|Hospital H1|Handover at hospital; both parties confirm|
-|11|GoldenLink planner|Control room (operator)|Timeline sealed; outcome updates learned acceptance|
+|1|Reporter|GoldenLink|Crash report: GPS, map pin or km marker (offline queue)|
+|2|Control room (operator)|GoldenLink|Incident claimed and verified; urgency level set (Platinum, Golden Hour or Standard)|
+|3|GoldenLink planner|Control room (operator)|Ranked plans with chance of success, handover time and worst case|
+|4|Control room (operator)|GoldenLink planner|Operator confirms the plan; backup ambulance and backup hospital attached|
+|5|GoldenLink planner|Hospital|Hospital request sent at dispatch|
+|6|GoldenLink planner|Ambulance|Assignment and route to the scene|
+|7|Hospital|GoldenLink planner|Accepted (before the ambulance reaches the hospital)|
+|8|Ambulance|GoldenLink planner|Live position and step updates (arrived, loaded, at hospital)|
+|9|Ambulance|Hospital|Handover; incident closed and outcome fed back to readiness learning|
 
-
-
-**Failure branch:** ambulance silent for 1 to 3 minutes (B4 detection window). 
+**Failure branch:** the assigned ambulance goes silent or reports a breakdown.
 
 |**Step**|**From**|**To**|**Action / Message**|
 |---|---|---|---|
-|A|Ambulance A2|GoldenLink planner|No position update: RescuePulse raises an alert|
-|B|GoldenLink planner|Control room (operator)|Operator approves switch to backup (under 1 minute)|
+|A|Ambulance|GoldenLink planner|No position for more than 60 s, or the breakdown button: RescuePulse raises R1 / R0|
+|B|GoldenLink planner|Control room (operator)|Plan marked disrupted; operator confirms the contingency, and the backup ambulance takes over|
 
+### **3.5 Incident Lifecycle**
 
+```mermaid
+stateDiagram-v2
+    [*] --> REPORTED
+    REPORTED --> CLAIMED: operator claims
+    CLAIMED --> VERIFIED: verified, urgency set
+    VERIFIED --> DISPATCHED: plan confirmed
+    DISPATCHED --> ON_SCENE
+    ON_SCENE --> TRANSPORTING: patient loaded
+    TRANSPORTING --> AT_HOSPITAL
+    AT_HOSPITAL --> HANDOVER
+    HANDOVER --> CLOSED
+    DISPATCHED --> DISPATCHED: switch to backup
+    TRANSPORTING --> TRANSPORTING: switch to backup hospital
+```
 
-### **3.5 Incident Lifecycle** 
+_Figure 4: Incident state machine. Disruptions and switches are visible on the control-room dashboard and recorded in the timeline._
 
-
-
-<!-- Start of picture text -->
-Figure 5: Incident State Machine<br>report saved<br>REPORTED duplicate merged<br>operator claims<br>false alarm<br>VERIFIED CANCELLED<br>ranked plan planner timeout<br>PLANNED (provisional) DEGRADED (nearest-resource)<br>operator confirms operator selects<br>CONFIRMED<br>failure/refusal<br>ON_SCENE DISPATCHED SWITCHING<br>backup approved<br>both confirm sealed<br>TRANSPORTING HANDED_OVER CLOSED<br><!-- End of picture text -->
-
-Figure 5: Incident state machine. Transitions to SWITCHING and DEGRADED are always visible on the controlroom dashboard and recorded in the timeline. 
-
-### **3.6 Planning Pipeline** 
+### **3.6 Planning Pipeline**
 
 |**Stage**|**Process**|**Description**|
 |---|---|---|
-|Input|Incident & Resource|Incident location (chainage or GPS), required capability, ambulance positions and|
-||Inputs|status, hospital readiness and acceptance history|
-|1|Candidate generation|Ambulance and hospital pairs|
+|Input|Incident and resources|Snapped location, required capabilities, urgency level, ambulance positions and status, hospital readiness and history|
+|1|Candidate generation|Every available ambulance paired with every capable hospital|
+|2|Route estimation|One reverse Dijkstra tree to the scene gives every ambulance's ETA; one forward tree from the scene gives every hospital's ETA|
+|3|Readiness weighting|Beta acceptance × declared-status freshness for each required capability|
+|4|Monte Carlo (N = 400)|Log-normal leg and scene times, ambulance reliability, sampled hospital acceptance; common random numbers across candidates|
+|5|Scoring|Reliability and p90 ETA combined with urgency-dependent weights|
+|6|Contingency selection|Backup ambulance and backup hospital for the confirmed plan|
+|7|Deconfliction|For simultaneous incidents, conflicts on the top plans trigger the joint solver and a "Suggested swap"|
+|8|Operator decision|Confirm, swap or switch (human in the loop)|
 
+### **3.7 Core Model**
 
+**Behavioural readiness (Beta posterior).** For each hospital, capability and time band, history is weighted by recency, w = 0.5^(age / 60 days), and shrunk towards the hospital-wide rate p̄ with prior weight m = 8:
 
-GoldenLink: Coordination Before Arrival — README 
+```
+α = 1 + m·p̄ + Σ w·[accepted]
+β = 1 + m·(1 − p̄) + Σ w·[declined] + 0.5·Σ w·[no response]
+P_accept = α / (α + β)          90% credible interval from the Beta inverse CDF
+```
 
-Page 8 of 28 
+**Declared-status freshness.** A declared capability loses weight as it ages:
 
-|**Stage**|**Process**|**Description**|
-|---|---|---|
-|2|Route estimation|Shortest paths on the road graph, leg-time distributions|
-|3|Readiness weighting|Declarations decay with age; stale fields trigger reconfirmation|
-|4|Monte Carlo scenarios<br>(N = 500)|Shared traffic shock, failures, refusals, non-response|
-|5|Chain evaluation|Primary ambulance with ordered hospital chain (h1, h2)|
-|6|Contingency selection|Backup ambulance and hospital that do not share a dependency|
-|7|Ranked plans|On-time probability, expected handover time, factors shown to the operator|
-|8|Operator decision|Confirm, edit or switch (human in the loop)|
+```
+P_cap = 0.55 + 0.45·exp(−ageMin / 120)   if declared, else 0.05
+P_ready = P_accept × Π P_cap(required capabilities)
+```
 
+**Monte Carlo plan reliability.** For each candidate (ambulance, hospital), 400 seeded samples draw:
 
+```
+leg to scene      ~ T₁ · LogNormal(−σ²/2, σ = 0.22)
+scene dwell       ~ D  · LogNormal(−σ²/2, σ = 0.30)
+leg to hospital   ~ T₂ · LogNormal(−σ²/2, σ = 0.22)
+ambulance ok      ~ Bernoulli(r_amb)
+hospital ok       ~ Bernoulli(p · P_cap),  p ~ Beta(α, β)
 
-Figure 6: Planning pipeline. The planner ranks complete response plans and leaves the final decision with the operator. 
+reliability  = P(ok_amb ∧ ok_hosp ∧ handover ≤ max(target, 40 min))
+pGoldenMet   = P(ok_amb ∧ ok_hosp ∧ handover ≤ urgency target)
+```
 
-### **3.7 Core Model** 
+**Golden-hour urgency.** With f the fraction of the target remaining:
 
-Let _T_ = 40 minutes be the target time from report to handover, and _H_ the handover time for a plan. 
+```
+u = 1.0                                  if f > 0.6
+u = 1.0 + 1.5·(0.6 − f)/0.3              if 0.3 < f ≤ 0.6     (1.0 → 2.5)
+u = 2.5 + 2.5·(0.3 − f)/0.3, max 5.0     if f ≤ 0.3           (2.5 → 5.0)
+```
 
-**Declaration confidence.** A hospital's declared capability loses weight as it ages, where τf is a freshness constant set per field: 
+**Plan score.** Speed matters more as the golden hour runs out:
 
-|_c_f(_t_) = exp(−Δ_t_/ τf)|
-|---|
+```
+score = w_rel · reliability + w_eta · (min ETA₉₀ / ETA₉₀)
+w_eta = 0.3 at u = 1,  0.5 at u = 2.5,  0.7 at u = 5 (linear between);  w_rel = 1 − w_eta
+```
 
+**Travel time.** Free-flow seconds on each edge × a Pune congestion factor for an ambulance under siren: 1.30 (09:00–11:30), 1.38 (17:30–21:00), 1.10 (other daytime hours), 0.90 (night).
 
+**Joint assignment (pile-ups).** Enumerate combinations of each incident's top options subject to one incident per ambulance, hospital load ≤ declared capacity, and no Platinum incident slower than its independent best. Rank by Platinum targets met (descending), then max(ETA₉₀) (minimax), then min(reliability) (descending). The search has a 500 ms budget and falls back to independent planning if exceeded.
 
-**Acceptance estimate.** The planner blends the declaration with learned acceptance from the hospital's history, where αh and βh are a Beta prior updated with outcomes and decayed daily: 
-
-|_p̂_h=_c_·_p_h<br>declared+ (1 −_c_)|·_p_h<br>learned,|_p_h<br>learned= αh/ (αh+ βh)|
-|---|---|---|
-
-
-
-**Leg times.** Travel times carry shared traffic noise, so legs in the same incident are correlated: 
-
-_t_ ij = ( _d_ ij / _v_ ) · exp(σ · (√ρ · _Z_ + √(1 − ρ) · εij)),   σ = 0.25, ρ = 0.5 
-
-**Chain success.** For an ambulance _a_ and an ordered hospital chain (h1, h2), with switch delay δ and fallback delay _f_ , where Ah indicates that hospital _h_ accepts and performa indicates that the ambulance performs the assignment: 
-
-_S_ ( _a_ , h1, h2) = 1[performa] · (1[Ah1] · 1[ _H_ a,h1 + δ ≤ _T_ ] + 1[¬Ah1] · 1[Ah2] · 1[ _H_ a,h2 + δ + _f_ ≤ _T_ ]) 
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 9 of 28 
-
-**Plan objective.** The primary plan (a1, h1, h2) and backup ambulance a2 are chosen to maximise the expected success below, with ties broken by lower expected handover time, E[min( _H_ , 120)]: 
-
-E[ _S_ (a1, h1, h2) + (1 − performa1) · _S_ δswitch(a2, h1, h2) ] 
-
-**Handover time.** Transport starts only after acceptance and on-scene care: 
-
-_H_ = max( _t_ arrive scene + _t_ on scene, _t_ accept) + _t_ transport + _t_ handover 
-
-### **3.8 Design Principles** 
+### **3.8 Design Principles**
 
 |**Principle**|**Description**|
 |---|---|
 |**Human control**|Operators make every critical decision. The system proposes, explains and warns.|
-|**Unknown is not unavailable**|Stale or missing data lowers confidence and triggers reconfirmation. It never removes<br>a resource or blocks a request for help.|
-|**One active plan**|Transactions with row locks and version checks enforce one active plan per incident<br>and one active assignment per ambulance.|
-|**A backup is an option, not a**<br>**second dispatch**|The backup is reviewed in advance and activated only after operator confirmation.|
-|**Degrade, do not fail silently**|If planning runs out of time, the interface shows a labelled list of nearest resources.|
-|**Append-only record**|The timeline cannot be edited. It is also the source of the evaluation data.|
+|**Unknown is not unavailable**|Stale declarations lower confidence; they never remove a hospital or block a request for help.|
+|**One active plan**|One active plan per incident and one active assignment per ambulance, enforced atomically under a single world lock.|
+|**A backup is an option, not a second dispatch**|The backup is lined up in advance and activated only after operator confirmation.|
+|**Urgency tightens, never loosens**|As the golden hour runs down, alert thresholds shrink and the planner favours speed.|
+|**Plan together when crashes overlap**|Simultaneous incidents share one fleet, so they are planned jointly.|
+|**Append-only record**|The timeline cannot be edited. It is also the source of evaluation data.|
 
+### **3.9 Technology Stack**
 
-
-### **3.9 Technology Stack** 
-
-|**Layer**|**Technology in the Supplied Source Code**|
+|**Layer**|**Technology**|
 |---|---|
-|Frontend|Single-file HTML/CSS/JavaScript app (<br>`index.html` ); Leaflet maps; Esri World Topo (default) and<br>OpenStreetMap France (Street toggle, automatic fallback) tiles.|
-|Routing|Public OSRM driving API with a 4-second timeout; Haversine fallback at a 1.3 road factor.|
-|Backend<br>(optional)|Java 17; Spring Boot 3.3.5; Spring Web and Spring Data JPA; Maven (no<br>`mvnw`wrapper included).|
-|Database|H2 in-memory (<br>`jdbc:h2:mem:goldenlinkdb` ), console at<br>`/h2-console` ; resets on restart.|
-|Live updates|`BroadcastChannel`and<br>`localStorage`across tabs on one browser; REST plus Server-Sent Events<br>(<br>`/api/events` ) from the backend. WebSocket/STOMP is not used.|
-|Planning|Weighted RescueGraph candidate ranking (0 to 100) in the prototype; Monte Carlo evaluation belongs to<br>the reference model.|
-|Data and<br>scripts|Python 3.10+ (standard library only):<br>`generate_hospital_history.py`and<br>`calculate_trust_scores.py` .|
-|Hosting|Vercel static deployment (<br>`vercel.json` ,<br>`.vercelignore` ); no build command.|
+|Frontend|React 18, Vite 5, Leaflet + react-leaflet, Recharts, lucide-react icons; Esri Light Gray Canvas basemap.|
+|Live updates|STOMP over WebSocket (`/ws`, topic `/topic/world`, snapshot every 500 ms) with `@stomp/stompjs`.|
+|Backend|Java 17, Spring Boot 3.3.5 (Web, WebSocket), Maven (bundled in `tools/maven`).|
+|Routing|JGraphT graph loading; custom CSR Dijkstra with a binary min-heap and an LRU cache of shortest-path trees.|
+|Statistics|Apache Commons Math 3: MersenneTwister, Beta distribution, log-normal sampling.|
+|State|In memory behind one lock (a stand-in for PostgreSQL row locks in Phase 6).|
+|Data and scripts|Python 3: `tools/build_dataset.py` (OpenStreetMap → graph, synthetic hospitals, fleet, history) and `tools/twin_report.py` (paired bootstrap).|
+|Build and test|`mvn package` for the backend jar, `npm run build` for the frontend. No automated JUnit test suite is included yet.|
 
-
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 10 of 28 
-
-|**Layer**|**Technology in the Supplied Source Code**|
-|---|---|
-|Build and test|No frontend build step. No automated JUnit test suite is included yet.|
-
-
-
-### **3.10 Data Model** 
-
-Figure 7: Core data model. Every state change writes a timeline event, so the record can be audited and replayed. 
+### **3.10 Data Model**
 
 |**Entity**|**Key Attributes**|**Relationships**|
 |---|---|---|
-|`incident`|Reported location and details; verified and<br>claimed state; assigned unit and hospital;<br>hospital response; handover; closed state|Has<br>`dispatch_plan` ,<br>`alert`and<br>`timeline_event`records|
-|`dispatch_plan`|Ranked candidate ambulance-and-hospital<br>plans; the confirmed plan; backup plan|Belongs to<br>`incident` ; links to<br>`ambulance`and<br>`hospital`|
-|`hospital`|Pune hospital; capability readiness flags<br>(<br>`trauma` ,<br>`intake` ,<br>`ct` ,<br>`neuro` ,<br>`icu` ,<br>`blood` ); freshness status|Has one<br>`hospital_trust_score` ;<br>referenced by<br>`dispatch_plan`|
-|`hospital_trust_score`|Acceptance rate, acknowledgement speed,<br>readiness freshness, handover completion, on-<br>time handover; score and tier|Belongs to<br>`hospital`|
-|`ambulance`|Unit<br>`A1`to<br>`A5` ; availability status; latest GPS<br>fix|Referenced by<br>`dispatch_plan`|
-|`alert`|Severity (critical, warning, info); active,<br>acknowledged or resolved state|Belongs to<br>`incident`|
-|`timeline_event`|Append-only time-stamped action record;<br>exportable as CSV|Belongs to<br>`incident`(optional filter<br>by incident)|
+|`Incident`|Location, victims, urgency profile, state (REPORTED → CLOSED), active and backup plan, disruption reason, timeline|Has `HospitalRequest`, `Alert` and timeline events|
+|`PlanCandidate`|Ambulance, hospital, ETAs (p10, p50, p90), reliability, pGoldenMet, score, factors|Belongs to `Incident`|
+|`Hospital`|Locality, level (L1 to L3), beds, capabilities (TRAUMA, CT, ICU, ORTHO, CARDIAC, NEURO, PAEDS, BURNS), simultaneous capacity, declared status and its age|Referenced by plans and requests|
+|`HospitalRequest`|Status (PENDING, ACCEPTED, DECLINED), sent and answered times|Links `Incident` and `Hospital`|
+|`Ambulance`|Type (ALS or BLS), base, crew, reliability, position, route, last telemetry|Assigned to one `Incident` at a time|
+|`Alert`|Rule (R0 to R17), severity (WARNING, CRITICAL), message, suggested action|Belongs to an `Incident`|
+|`JointSuggestion`|Proposed swap for overlapping incidents|Links several `Incident`s|
 
-
-
-The backend defines seven entities in an embedded H2 database, seeded from `data.sql` with Pune hospitals, ambulances and trust scores. Backend data resets whenever the server restarts; frontend state persists per browser in `localStorage` . 
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 11 of 28 
-
-### **3.11 Repository Layout** 
+### **3.11 Repository Layout**
 
 ```
 GoldenLink/
-├── index.html                        # Single-file web app (4 views)
-├── README.md                         # Project documentation
-├── GoldenLink_README_Updated.pdf     # Updated PDF of this README
-├── vercel.json                       # Vercel config & security headers
-├── .vercelignore                     # Excludes backend/, scripts/ from deploy
+├── README.md                         # This document
+├── PLAN.md                           # Phased build plan and status
+├── GoldenLink_Pitch_Deck_v3.pptx     # Full pitch deck (22 slides)
+├── GoldenLink_Pitch_Deck_v3_10slides.pptx
+├── media/                            # Intro and safety videos
 ├── data/
-│   ├── hospital_history.csv          # 240 synthetic cases (40/hospital, seed 42)
-│   ├── hospital_trust_scores.csv     # Computed hospital trust scores (CSV)
-│   └── hospital_trust_scores.json    # Computed hospital trust scores (JSON)
-├── scripts/
-│   ├── generate_hospital_history.py  # Generates hospital_history.csv
-│   └── calculate_trust_scores.py     # Weighted, Bayesian-smoothed trust scores
-└── backend/                          # Optional Spring Boot REST API + H2
-    ├── pom.xml                       # Java 17, Spring Boot 3.3.5, JPA, H2
-    ├── README.md                     # Backend endpoint summary
-    └── src/main/
-        ├── java/com/goldenlink/
-        │   ├── GoldenLinkApplication.java
-        │   ├── config/               # CorsConfig
-        │   ├── model/                # Alert, Ambulance, DispatchPlan, Hospital,
-        │   │                         # HospitalTrustScore, Incident, TimelineEvent
-        │   ├── repository/           # One repository per model class
-        │   ├── service/              # CoordinationService, LiveEventService,
-        │   │                         # RescueGraphService, RescuePulseService
-        │   └── controller/           # Alert, Ambulance, Dashboard, EventStream,
-        │                             # Health, Hospital, Incident, Timeline
-        └── resources/
-            ├── application.properties  # H2 config & /h2-console
-            ├── schema.sql              # Relational table definitions
-            └── data.sql                # Seeded Pune hospitals, units, scores
+│   ├── pune_graph.json               # Real Pune road graph (84,561 nodes, 190,467 edges)
+│   ├── hospitals.json                # 22 fictional hospitals in real Pune localities
+│   ├── ambulances.json               # 16 ambulances (9 ALS, 7 BLS)
+│   ├── hospital_history.csv          # 31,537 synthetic hospital requests (12 months)
+│   ├── chainage_markers.csv          # Synthetic 1 km markers on NH48 and NH65
+│   ├── raw/                          # OpenStreetMap extracts used to build the graph
+│   └── twin/                         # Digital-twin outcomes, results and metadata
+├── tools/
+│   ├── build_dataset.py              # Builds the graph and all synthetic data
+│   ├── twin_report.py                # Paired bootstrap → twin_results.json
+│   ├── intro_video.py, safety_video.py
+│   └── maven/                        # Bundled Maven
+├── backend/                          # Spring Boot 3.3.5, Java 17
+│   ├── pom.xml
+│   └── src/main/java/com/goldenlink/
+│       ├── GoldenLinkApplication.java
+│       ├── api/                      # ApiController, SnapshotService
+│       ├── config/                   # WebConfig, WebSocketConfig (STOMP)
+│       ├── core/                     # World, SimClock, Geo
+│       ├── routing/                  # RoadGraph, RoutingService, RouteResult
+│       ├── location/                 # LocationService (snap, km markers)
+│       ├── readiness/                # ReadinessService, HospitalStats
+│       ├── planner/                  # PlannerService, PlanCandidate
+│       ├── plan/                     # PlanManager
+│       ├── goldenhour/               # GoldenHourService, UrgencyProfile
+│       ├── deconfliction/            # ConflictDetector, JointAssignmentSolver
+│       ├── pulse/                    # RescuePulseEngine, Alert
+│       ├── incident/, hospital/, ambulance/
+│       ├── sim/                      # WorldEngine (250 ms tick), ScenarioService
+│       └── twin/                     # DigitalTwin (B0 to B7 evaluation)
+└── frontend/                         # React 18 + Vite
+    ├── package.json, vite.config.js  # Proxies /api and /ws to :8080
+    └── src/
+        ├── App.jsx, lib.js, main.jsx, styles.css
+        ├── pages/                    # Home, Reporter, ControlRoom, HospitalPage, Crew
+        └── components/               # MapView, BaseMap, IncidentPanel, Sidebar, Ring, ...
 ```
 
-### **3.12 Routing, Ranking, Trust and Alerts (Prototype)** 
+### **3.12 Routing, Readiness and Alerts (Prototype)**
 
-#### **Routing and ETA Estimation** 
+#### **Routing and ETA Estimation**
 
-- **Primary route:** public OSRM driving API ( `router.project-osrm.org/route/v1/driving` ) with a 4- second timeout. 
+- **Graph:** real OpenStreetMap roads for the Pune bbox (18.40–18.72 N, 73.70–74.05 E), main roads plus residential and local streets, with one-way rules and speed by road class.
+- **Algorithm:** binary-heap Dijkstra with lazy deletion over CSR arrays. A reverse tree rooted at the scene gives every ambulance's time to the scene in one search; a forward tree from the scene gives every hospital.
+- **Cache:** an LRU cache of 160 trees (about 1 MB each, against about 10 MB for boxed JGraphT trees), keyed by node, direction and road-closure version.
+- **Last metres:** the reported pin snaps to the nearest street; the remaining distance is shown dashed and added to the ETA.
+- **Closures:** a closed road costs 8 × its free-flow time, so routes avoid it.
 
-- **Offline fallback:** Haversine distance × 1.3 road factor, divided by 30 km/h on city roads or 50 km/h on highways. 
+#### **Urgency Profiles**
 
-- **40-minute target estimate:** elapsed minutes + unit-to-scene ETA + 8 min on-scene handling + scene-tohospital ETA + 5 min handover buffer, mapped through a logistic curve weighted by the hospital acceptance estimate. 
-
-#### **Dispatch Ranking Score (0 to 100)** 
-
-Every available ambulance-and-hospital pair is scored using adjustable weights. 
-
-|**Factor**|**Default**<br>**Weight**|**Scoring Logic**|
+|**Level**|**Target**|**Typical Case (operator checklist)**|
 |---|---|---|
-|Unit ETA to scene|25|Linear decay from 0 min (100%) to 30 min (0%)|
-|Scene to hospital|15|Linear decay from 0 min (100%) to 30 min (0%)|
-|ETA|||
-|Required|25|Share of incident needs confirmed (<br>`trauma` ,<br>`intake` ,<br>`ct` ,<br>`neuro` ,<br>`icu` ,|
-|capabilities||`blood` )|
+|**Platinum**|10 minutes|Cardiac arrest or severe haemorrhage suspected|
+|**Golden Hour**|60 minutes|Major trauma, head or internal injuries|
+|**Standard**|40 minutes|Other cases|
 
+Countdown zones: GREEN (more than 60% left), AMBER (30–60%), RED (10–30%), FLASH (10% or less).
 
+#### **RescuePulse Alert Rules**
 
-GoldenLink: Coordination Before Arrival — README 
+|**Rule**|**Alert**|**Severity**|**Trigger**|
+|---|---|---|---|
+|R0|Plan disrupted|Critical|Ambulance breakdown or hospital decline on the active plan; confirm the contingency|
+|R1|Telemetry stale|Warning / Critical|No position from the assigned ambulance for more than 60 s (critical above 150 s)|
+|R2|Not dispatched|Warning / Critical|Incident waiting for dispatch more than 120 s (critical above 300 s)|
+|R4|Hospital silent|Warning / Critical|Request pending more than 3 min (critical above 5 min); phone the hospital|
+|R5|Hospital declined|Critical|The active hospital declined; switch to the backup hospital|
+|R7|ETA drift|Warning|Projected handover slips beyond min(20%/u of the remaining time, 3 min/u)|
+|R9|Reliability drop|Warning / Critical|Plan reliability falls by more than 15%/u (critical at twice that)|
+|R13|Golden hour 30% left|Warning|Less than 30% of the urgency target remains|
+|R14|Golden hour 10% left|Critical|Less than 10% remains|
+|R15|Target exceeded|Critical|The urgency target has passed|
+|R16|Ambulance contention|Warning / Critical|One ambulance is in the top plans of several incidents|
+|R17|Hospital overload|Warning / Critical|More patients heading to a hospital than its simultaneous capacity|
 
-Page 12 of 28 
+### **3.13 Spring Boot Backend API**
 
-|**Factor**|**Default**<br>**Weight**|**Scoring Logic**|
-|---|---|---|
-|Status freshness|12|Fresh <30 min (1.0), Ageing 30 to 120 min (0.6), Unconfirmed ≥120 min (0.0)|
-|Acceptance<br>history|10|Time-decayed blend of baseline acceptance and declared capability share|
-|GPS reliability|5|Age bucket (≤30 s: 1.0, ≤60 s: 0.6, >60 s: 0.25) × unit reliability|
-|Penalties|Dynamic|−25 points per missing declared capability; uncertainty penalty × (5 × unconfirmed<br>+ 8 if GPS >60 s + 3 if unsure)|
-
-
-
-#### **Historical Hospital Trust Scores (Synthetic)** 
-
-Computed by `scripts/calculate_trust_scores.py` from 240 seeded synthetic cases ( `data/hospital_history.csv` , 40 per hospital, seed 42) using mild Bayesian smoothing (prior weight 5, prior mean 0.70). Weights: acceptance rate 30%; acknowledgement speed (≤15 s scores 1.0, ≥90 s scores 0.0) 20%; readiness freshness rate 20%; handover completion rate among accepted cases 20%; on-time handover (≤40 min) 10%. 
-
-|**ID**|**Hospital (Pune)**|**Cases**|**Accept**<br>**%**|**Avg**<br>**Ack**|**Fresh**<br>**%**|**Trust**<br>**Score**|**Tier**|
-|---|---|---|---|---|---|---|---|
-|`H4`|Deenanath Mangeshkar Hospital|40|90.0%|26.6 s|97.5%|**90.0**|High|
-|`H1`|Sassoon General Hospital, Pune|40|90.0%|34.9 s|85.0%|**84.9**|High|
-|`H2`|Ruby Hall Clinic|40|92.5%|27.9 s|65.0%|**82.1**|High|
-|`H6`|Aditya Birla Memorial Hospital,<br>Chinchwad|40|85.0%|40.4 s|60.0%|**76.3**|Medium|
-|`H3`|Jehangir Hospital|40|57.5%|54.5 s|77.5%|**67.5**|Medium|
-|`H5`|Sahyadri Hospital, Deccan|40|77.5%|59.4 s|57.5%|**65.6**|Medium|
-
-
-
-#### **RescuePulse Alert Rules** 
-
-|**Alert**|**Severity**|**Trigger**|
-|---|---|---|
-|Hospital declined|Critical|Primary hospital declined; triggers backup review|
-|No acknowledgement|Warning|No hospital reply past timeout (default 60 s)|
-|Unit unavailable|Critical|Assigned ambulance marked out of service|
-|GPS delayed|Warning|No GPS fix past threshold (default 25 s)|
-|Unconfirmed readiness|Warning|Required capability is stale (≥120 min) or unavailable|
-|Route delay|Warning|Delay exceeds ETA increase threshold (default 25%)|
-|Unclaimed report / Unknown status|Warning / Info|Unverified >30 s, or consciousness marked Not sure|
-
-
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 13 of 28 
-
-### **3.13 Spring Boot Backend API** 
-
-The optional backend runs on port 8080. When it is detected, the frontend status pill changes from _Sample data_ to _API connected_ . 
+The backend runs on port 8080. The frontend reaches it through the Vite proxy, and receives the live world on WebSocket topic `/topic/world`.
 
 |**Method and Endpoint**|**Description**|
 |---|---|
-|`GET /api/health`|Service status and database indicator|
-|`GET /api/dashboard/summary`|Open incidents, available units, total hospitals, open alerts|
-|`GET /api/events`|Server-Sent Events (SSE) stream for live updates|
-|`GET /api/hospitals`|List all Pune hospitals|
-|`PUT /api/hospitals/{id}/readiness`|Update capability readiness flags|
-|`GET /api/hospitals/trust-scores`|Ranked trust scores from synthetic history|
-|`GET /api/hospitals/{id}/trust-score`|Single hospital trust score|
-|`GET /api/ambulances`|List ambulance units (A1 to A5)|
-|`POST /api/ambulances/{id}/gps`|Update ambulance GPS fix|
-|`PUT /api/ambulances/{id}/status`|Update unit availability status|
-|`GET /api/incidents`|List incidents (newest first)|
-|`POST /api/incidents`|Create a new incident report|
-|`POST /api/incidents/{id}/verify`|Claim and verify an incident|
-|`POST /api/incidents/{id}/plan`|Run server-side RescueGraph ranking|
-|`GET /api/incidents/{id}/plans`|Fetch saved candidate plans for an incident|
-|`POST /api/incidents/{id}/confirm-plan`|Confirm active plan and assign unit|
-|`POST /api/incidents/{id}/hospital-response`|Record hospital accept or decline (raises a critical alert on<br>decline)|
-|`POST /api/incidents/{id}/switch-backup`|Switch incident to backup unit and hospital|
-|`POST /api/incidents/{id}/handover`|Mark two-party handover completed|
-|`POST /api/incidents/{id}/close`|Close incident and release ambulance|
-|`GET /api/alerts`|List active and resolved alerts|
-|`POST /api/alerts/{id}/ack` ,<br>`/resolve` ,<br>`/ack-`<br>`all`|Acknowledge or resolve alerts|
-|`GET /api/timeline`|List append-only timeline events (optional<br>`?incidentId=` )|
-|`GET /api/timeline/export.csv`|Export timeline as CSV|
+|`GET /api/world`|Full world snapshot (incidents, plans, hospitals, ambulances, alerts)|
+|`GET /api/meta`|Static metadata (graph size, hospitals, capabilities, profiles)|
+|`POST /api/reports`|Create a crash report|
+|`POST /api/incidents/{id}/claim`|Operator claims the incident|
+|`POST /api/incidents/{id}/verify`|Verify and set the urgency level|
+|`POST /api/incidents/{id}/replan`|Re-run the planner|
+|`POST /api/incidents/{id}/confirm`|Confirm a plan; backup attached and hospital request sent|
+|`POST /api/incidents/{id}/accept-suggestion`|Accept a joint "Suggested swap"|
+|`POST /api/incidents/{id}/close`|Close the incident|
+|`POST /api/hospitals/{hid}/requests/{rid}/respond`|Hospital accepts or declines a request|
+|`POST /api/hospitals/{hid}/declared`|Update declared services|
+|`POST /api/ambulances/{id}/fail`|Report a breakdown|
+|`POST /api/ambulances/{id}/unavailable`|Mark a unit unavailable|
+|`POST /api/ambulances/{id}/telemetry`|Push live GPS from the crew's phone|
+|`POST /api/ambulances/{id}/telemetry/stop`|Return the unit to the simulator|
+|`POST /api/ambulances/{id}/advance`|Crew step (arrived, loaded, at hospital, handed over)|
+|`POST /api/ambulances/{id}/restore`|Restore a failed unit|
+|`POST /api/roads/close`, `/api/roads/open-all`|Close a road segment, or reopen all|
+|`POST /api/sim/speed`, `/sim/autorespond`, `/sim/fastforward`|Simulation controls|
+|`POST /api/sim/scenario/{name}`|Load a scenario: `demo`, `pileup`, `single-solapur` or `reset`|
 
+## **4. Setup and Run**
 
+### **4.1 Prerequisites**
 
-GoldenLink: Coordination Before Arrival — README 
+- **Backend:** JDK 17. Maven is bundled in `tools/maven`, and a pre-built jar may already exist in `backend/target/`.
+- **Frontend:** Node.js 18 or newer, with npm.
+- **Scripts (optional):** Python 3.10+ to rebuild the dataset or the twin report.
+- **Memory:** the backend loads the full road graph; about 1.5 GB of free RAM is recommended.
 
-Page 14 of 28 
+### **4.2 Start the System**
 
-**4. Setup and Run** 
+#### **Start the backend (port 8080)**
 
-### **4.1 Prerequisites** 
-
-**Frontend:** any modern browser (Chrome, Edge, Firefox). 
-
-- **Local HTTP server (optional, recommended over** **`file://` ):** Python 3. 
-
-- **Trust-score scripts:** Python 3.10+ (standard library only, no `pip install` needed). 
-
-- **Optional backend:** JDK 17 and Apache Maven ( `mvn` ). No `mvnw` wrapper is included. 
-
-### **4.2 Start the System** 
-
-#### **Run the frontend locally** 
-
-```
-git clone https://github.com/jaymatere08/GoldenLink.git
-cd GoldenLink
-# Recommended: run a lightweight local HTTP server
-python -m http.server 5500
-# Open http://localhost:5500/index.html
-```
-
-You can also double-click `index.html` directly. Map tiles use keyless Esri World Topo Map (default) and OpenStreetMap France ( `Street` toggle, automatic fallback). 
-
-|**Interface**|**Address**|**Access**|
-|---|---|---|
-|Control room|`http://localhost:5500/index.html`|Select Control Room|
-|Hospital|`http://localhost:5500/index.html`|Select Hospital|
-|Ambulance|`http://localhost:5500/index.html`|Select Ambulance|
-|Reporter|`http://localhost:5500/index.html`|Select Reporter|
-
-
-
-#### **Run the optional Spring Boot backend (port 8080)** 
-
-```
+```powershell
 cd backend
-mvn spring-boot:run
+..\tools\maven\bin\mvn package -DskipTests     # only needed after code changes
+java -jar target\goldenlink-backend-3.0.0-pune.jar
 ```
 
-When running on `localhost:8080` , the frontend detects `/api/health` , switches its status pill from _Sample data_ to _API connected_ , and mirrors key actions to the H2 database. The H2 console is at `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:goldenlinkdb` , username `sa` , blank password). Because H2 runs in memory, backend data resets whenever the server restarts. 
+Wait for `Started GoldenLinkApplication` (about 20 to 30 seconds, while the road graph loads).
 
-#### **Deploy the frontend to Vercel** 
+#### **Start the frontend (port 5173)**
 
+```powershell
+cd frontend
+npm install          # first time only
+npm run dev
 ```
-npx vercel login
-npx vercel --prod
-```
 
-`vercel.json` and `.vercelignore` are preconfigured for zero-build static deployment. Framework preset: _Other_ ; build command: none; output directory: `./` . Vercel ignores `backend/` and `scripts/` . If the Spring 
+|**Interface**|**Address**|
+|---|---|
+|Home|`http://localhost:5173`|
+|Control Room|`http://localhost:5173/#/control`|
+|Reporter|`http://localhost:5173/#/report`|
+|Hospital|`http://localhost:5173/#/hospital`|
+|Ambulance|`http://localhost:5173/#/ambulance`|
 
-GoldenLink: Coordination Before Arrival — README 
+To use the Reporter or Ambulance page from a phone on the same Wi-Fi, run `npm run dev -- --host` and open the computer's IP address on port 5173. Browser GPS needs HTTPS or `localhost`.
 
-Page 15 of 28 
-
-Boot backend is deployed separately (for example on Render or Railway), define <mark>`window.GL_API_BASE = 'https://<your-backend>/api'`</mark> before the main `<script>` block in `index.html` . 
-
-### **4.3 Demo Scenario (Quick Walkthrough)** 
+### **4.3 Demo Scenario (Quick Walkthrough)**
 
 |**Step**|**Action**|**What You Should See**|
 |---|---|---|
-|**1. Report**|In Reporter, click**Pin Shivajinagar, Pune**(or a highway<br>preset), choose road type, fill details and click**Submit report**.|A synthetic incident appears in the<br>Control Room queue.|
-|**2. Verify**|In Control Room, click**Verify & Claim**, then**Find hospitals**.<br>Open**Hospital Match**and expand**Score breakdown**.|Ranked ambulance-and-hospital<br>options with ETA, Score and Trust.|
-|**3. Dispatch**|In Control Room, click**Dispatch**on the top option.|The unit is assigned and a backup route<br>is prepared automatically.|
-|**4. Hospital**|In Hospital, select the assigned hospital and click**Accept**(or<br>**Decline**).|Accept is recorded; Decline raises a<br>critical alert and switches to the<br>backup.|
-|**5.**<br>**Ambulance**|In Ambulance, track the active unit (playback speed 1x to<br>20x). Confirm arrival handover on**both**the Ambulance and<br>Hospital tabs.|Two-party handover is recorded.|
-|**6. Close**|In Control Room, click**Close incident**and export the audit log<br>from**Log → JSON / CSV**.|The incident is closed and the timeline<br>is exported.|
+|**1. Report**|On the Reporter page, tap **Use my current location** (or tap the map at a public road), choose the injury chips and send the report.|The crash appears on the Control Room map within a second.|
+|**2. Verify**|In the Control Room, claim and verify the incident and choose the urgency level.|Ranked plans with chance of success, handover time and worst case. Open **Why this plan?** for the formulas.|
+|**3. Confirm**|Confirm the top plan.|The ambulance is assigned, the route appears, and the backup ambulance and backup hospital are shown.|
+|**4. Hospital**|On the Hospital page, **Accept** the request (or **Can't take** it).|Accept is recorded; a decline raises R5 and offers the backup hospital.|
+|**5. Ambulance**|On the Ambulance page, press each step button, or press the breakdown button.|Live progress on every page; a breakdown raises R0 and the backup takes over after confirmation.|
+|**6. Pile-up**|Report two more crashes close together, or run the `pileup` scenario.|Contention alerts (R16) and a **Suggested swap** card from the joint solver.|
+|**7. Close**|Complete the handover and close the incident.|The timeline shows every step with time stamps.|
 
+A scripted scenario can be loaded at any time:
 
-
-### **4.4 Regenerate the Synthetic Dataset and Trust Scores** 
-
-```
-python scripts/generate_hospital_history.py
-python scripts/calculate_trust_scores.py
+```powershell
+Invoke-RestMethod -Method Post http://localhost:8080/api/sim/scenario/demo
 ```
 
-Outputs are written to `data/hospital_history.csv` , `data/hospital_trust_scores.json` and 
+### **4.4 Regenerate the Dataset and Run the Digital Twin**
 
-`data/hospital_trust_scores.csv` . The generator is deterministic (seed 42). The prototype does not execute the 1,000-incident reference evaluation described in the research model. 
+```powershell
+python tools/build_dataset.py                       # road graph + synthetic hospitals, fleet, history
 
-### **4.5 Tests** 
+cd backend
+..\tools\maven\bin\mvn compile dependency:build-classpath "-Dmdep.outputFile=cp.txt"
+java -Xmx3g -cp "target/classes;$(Get-Content cp.txt)" com.goldenlink.GoldenLinkApplication --goldenlink.twin.run=true --server.port=8099
+cd ..
+python tools/twin_report.py                         # → data/twin/twin_results.json
+```
 
-No automated JUnit test suite is included yet, and there is no frontend build step to run. The workflow is checked manually with the demo scenario in Section 4.3. 
+The twin writes `data/twin/twin_outcomes.csv` (13,300 rows) and `twin_meta.json`, and takes about two minutes. The report script computes the paired bootstrap confidence intervals in Section 6.
 
-### **4.6 Troubleshooting** 
+### **4.5 Tests**
+
+No automated JUnit test suite is included yet. The workflow is checked manually with the demo scenario in Section 4.3, and the planning logic is exercised end to end by the digital twin.
+
+### **4.6 Troubleshooting**
 
 |**Problem**|**Fix**|
 |---|---|
-|Status pill shows_Sample data_|The backend is not detected. Start it with<br>`mvn spring-boot:run`so that|
-||`localhost:8080/api/health`responds.|
-|Backend data is missing after a|H2 runs in memory and resets on restart. Frontend state persists per browser in|
-|restart|`localStorage` .|
+|Page shows "Connecting to GoldenLink…"|The backend is not ready yet. Wait for `Started GoldenLinkApplication`, then refresh.|
+|Port 8080 already in use|An old backend is still running. Stop it: `Get-NetTCPConnection -LocalPort 8080 \| ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }`|
+|`java` is not recognised|Install JDK 17 and add it to PATH; check with `java -version`.|
+|Backend stops with an out-of-memory error|Close other applications, or start with `java -Xmx2g -jar ...`.|
+|"Use my current location" is refused|The location is outside the Pune bbox, or the page is not on HTTPS / `localhost`. Tap the map instead.|
+|Map tiles do not load|Check the internet connection; the road graph and routes still work offline.|
 
+### **4.7 Stop**
 
+Press `Ctrl+C` in the terminals running the backend and the frontend.
 
-GoldenLink: Coordination Before Arrival — README 
+## **5. Data and Components**
 
-Page 16 of 28 
+### **5.1 Public Datasets and Registries**
 
-|**Problem**|**Fix**|
-|---|---|
-|Deployed frontend does not reach a<br>separately hosted backend|Define<br>`window.GL_API_BASE`before the main script block in<br>`index.html` .|
-|Map tiles do not load|The app falls back automatically from Esri World Topo to OpenStreetMap France;<br>the<br>`Street`toggle selects it directly.|
-|Tabs do not stay in sync|Cross-tab sync works only on the same browser and device. Multi-device sync<br>would need the frontend to subscribe to<br>`/api/events` .|
-|A port is already in use|Pick another port for<br>`python -m http.server`(for example<br>`5501` ), or stop the<br>process using port 8080.|
-
-
-
-### **4.7 Stop** 
-
-Press `Ctrl+C` in the terminal running the local HTTP server or the backend. 
-
-## **5. Data and Components** 
-
-### **5.1 Public Datasets and Registries** 
-
-The following public sources inform the system design, the demo geography and the planned pilot data. Where a source is used for the demo, the demo data is generated to match its structure. No real patient or hospital records are included. 
+The following public sources inform the system design, the demo geography and the planned pilot data. No real patient or hospital records are included.
 
 |**Source**|**Publisher and Access**|**Use in GoldenLink**|
 |---|---|---|
-|Road Accidents in India<br>2024|MoRTH; official report [1]|Scale of the problem; Section 1 statistics|
-|Road Accidents in India<br>2021, Table 1.6|MoRTH; official report [2]|Historical severity series for the evidence<br>chart|
-|Protective-gear and fatality<br>compilation|Dataful, compiled from MoRTH reports [3]|Non-use of helmets and seat belts; annual<br>fatality trend|
-|Health Facility Registry<br>(HFR)|National Health Authority, Ayushman<br>Bharat Digital Mission; registration and<br>verification process [8, 9]|Unique facility identifiers and capability<br>attributes for hospitals|
-|National hospital directory<br>with geocodes|AIKosh (Government of India open data),<br>with facility type, ownership and services<br>[10]|Candidate hospital lists and geocoded<br>locations for pilot districts|
-|OpenStreetMap India extract|Geofabrik daily extract, licensed under<br>ODbL [11]|Road graph for routing and the highway<br>corridor geometry|
-|India Health Facilities<br>Import|OpenStreetMap community, based on<br>government directories [12]|Cross-check of facility points against the<br>road graph|
+|Road Accidents in India 2024|MoRTH; official report [1]|Scale of the problem; Section 1 statistics|
+|Road Accidents in India 2021, Table 1.6|MoRTH; official report [2]|Historical severity series (21.6 deaths per 100 accidents in 2005)|
+|OpenStreetMap (Pune extract)|OpenStreetMap contributors, ODbL [11]|The routable Pune road graph used at run time|
+|Health Facility Registry (HFR)|National Health Authority, ABDM [8, 9]|Facility identifiers and capability attributes for the pilot|
+|National hospital directory with geocodes|AIKosh (Government of India open data) [10]|Candidate hospital lists for pilot districts|
+|PM-RAHAT scheme|Section 162 of the Motor Vehicles Act, 1988 [5, 6, 7]|Regulatory context: 112 ERSS integration, eDAR and the treatment trail|
+|Esri Light Gray Canvas tiles|Esri [16]|Prototype basemap|
 
+**Licensing.** OpenStreetMap-derived data is used under the Open Database License (ODbL) with attribution: “© OpenStreetMap contributors”. Government datasets are cited for problem framing and are not bundled as runtime data.
 
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 17 of 28 
-
-|**Source**|**Publisher and Access**|**Use in GoldenLink**|
-|---|---|---|
-|PM-RAHAT scheme|Notified under Section 162 of the Motor<br>Vehicles Act, 1988, on 5 May 2025;<br>launched 13 February 2026 [5, 6, 7]|Regulatory context: 112 ERSS integration,<br>eDAR and Transaction Management<br>System trail, designated hospitals|
-|OSRM public driving API|Project OSRM, router.project-osrm.org [15]|Prototype route and ETA estimates (4-<br>second timeout, Haversine fallback)|
-|Esri World Topo Map and<br>OpenStreetMap France<br>raster tiles|Esri; OpenStreetMap France (keyless tiles)<br>[16]|Prototype basemaps (Esri default, OSM<br>France as the Street toggle and fallback)|
-
-
-
-**Licensing.** OpenStreetMap-derived data is used under the Open Database License (ODbL) with attribution: “© OpenStreetMap contributors”. Government datasets are used under the applicable open government licence. These references are cited for problem framing and are not bundled as runtime data. 
-
-**Validation.** Routed distances are checked against reference measurements before pilot use. Community reports have flagged distance anomalies in Geofabrik extracts around Pune, so the pilot region is validated against field measurements and the routing graph is versioned with each release. 
-
-### **5.2 Synthetic Data (Demo and Evaluation)** 
+### **5.2 Synthetic Data (Demo and Evaluation)**
 
 |**Dataset**|**Generation**|**Purpose**|
 |---|---|---|
-|Demo corridor<br>(reference model)|A 20 km highway stretch; incidents placed uniformly along it|Demonstration and<br>evaluation|
-|Hospitals, reference<br>model (four)|Names, chainage, trauma capability and true acceptance rates are fixed<br>in the configuration|Demonstration and<br>evaluation|
-|Ambulance bases,<br>reference model (5 by<br>default)|Spread along a 70 km window that includes towns beyond the stretch|Demonstration and<br>evaluation|
-|Hospital histories,<br>reference model (40<br>cases each)|Simulated from the true acceptance rate. The true rate is held only by<br>the simulator, never in the application database.|Learned acceptance|
-|Pune prototype<br>hospitals (six)|H1 to H6 seeded in<br>`data.sql`(Sassoon, Ruby Hall, Jehangir,<br>Deenanath Mangeshkar, Sahyadri Deccan, Aditya Birla Chinchwad)|Hospital Match and<br>readiness toggles|
-|Pune prototype<br>ambulances (five)|Units A1 to A5 seeded in<br>`data.sql`|Dispatch ranking<br>and GPS telemetry|
-|Prototype hospital<br>history (240 cases)|`scripts/generate_hospital_history.py` , 40 per hospital, seed<br>42, deterministic|Input to trust scores|
-|Hospital trust scores|`scripts/calculate_trust_scores.py` ; written to CSV and JSON|Trust badge and<br>ranking|
-|Traffic and congestion|Configurable log-normal assumptions, not measured traffic|Travel times|
+|Hospitals (22)|Fictional names placed in real Pune localities; levels L1 to L3; 536 beds in total; capabilities TRAUMA, CT, ICU, ORTHO, CARDIAC, NEURO, PAEDS, BURNS; declared status with an age|Planning and readiness|
+|Ambulances (16)|9 ALS and 7 BLS units at base stations across Pune and PCMC, each with a crew and reliability|Dispatch and fleet simulation|
+|Hospital history (31,537 requests)|12 months of synthetic requests: hour, weekday, capability, outcome (accepted, declined, no response), response seconds and handover minutes, drawn from each hospital's hidden true behaviour|Beta readiness, response-time medians|
+|Chainage markers (56)|1 km markers computed along the real NH48 Katraj–Dehu Road bypass and NH65 Solapur Road geometry|Highway km-marker location|
+|Traffic|Time-of-day congestion factors and log-normal noise, not measured traffic|Travel times|
+|Digital-twin world|Hidden truth per crash: travel shocks, stale status, silent hospitals, load-based declines and ambulance failures|Evaluation (Section 6)|
 
-
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 18 of 28 
-
-Marker data for the demo stretch was hand-digitised from OpenStreetMap geometry and visible kilometre markers. Median openings and U-turns on the stretch are annotated by hand. 
-
-### **5.3 Components and Cost** 
+### **5.3 Components and Cost**
 
 |**Item**|**Detail**|**Cost**|
 |---|---|---|
 |Software|Open-source stack listed in Section 3.9|Open source; licences checked for each release|
-|Student|Hosting, testing and basic services|INR 20,000 to 50,000, assuming student labour and open-|
-|prototype||source software. Salaries and live-service integrations are<br>excluded.|
-|Controlled|Hosting, SMS, mapping, integration,|To be quoted once partner requirements are known|
-|pilot|security assessment and field operations||
+|Student prototype|Hosting, testing and basic services|INR 20,000 to 50,000, assuming student labour and open-source software|
+|Controlled pilot|Hosting, SMS, mapping, integration, security assessment and field operations|To be quoted once partner requirements are known|
 |Hardware|None; this is a software solution|Not applicable|
 
+### **5.4 Privacy, Security and Compliance**
 
+**Minimisation.** Hospitals see only what they need to decide: approximate area, ETA, number of people, required capabilities and urgency. Reporter contact details are visible only to operators.
 
-### **5.4 Privacy, Security and Compliance** 
+**Location.** The reporter's GPS is used only to place the crash, and is rejected outside the Pune service area.
 
-**Minimisation.** Hospitals see only the case summary they need to decide: approximate area, ETA, number of people, required capabilities and urgency. Reporter contact details are visible only to operators. 
+**Access control (pilot requirement).** JWT authentication and role-based access for each page, with every operator action written to the append-only timeline.
 
-**Access control.** Access is role-based. Every operator action is written to an append-only audit trail. 
+**Transport and storage.** All network traffic uses TLS in a real deployment. Secrets are supplied through environment variables and are not stored in the repository.
 
-**Medical profile.** The emergency profile is encrypted in transit and at rest. Each view and change is logged. Scheme eligibility is shown as a possible match until it is verified through the official channel. 
+**Legal basis.** Any real deployment must comply with the Digital Personal Data Protection Act, 2023 [13], and with the data-sharing rules of the relevant health and emergency authorities. Legal review is a precondition for the pilot.
 
-**Transport and storage.** All network traffic uses TLS. Secrets are supplied through environment variables and are not stored in the repository. 
+**Prototype status.** The current prototype has no authentication or role-based access control, no encrypted medical profile and no live SMS gateway. The prototype stores no real patient data.
 
-**Rate limits.** Report submission and API calls are rate-limited through Redis. 
+### **5.5 Responsible AI and Fairness**
 
-**Legal basis.** Any real deployment must comply with the Digital Personal Data Protection Act, 2023 [13], and with the data-sharing rules of the relevant health and emergency authorities. Legal review is a precondition for the pilot. 
+**No autonomous decisions.** GoldenLink makes no clinical triage decision: the operator chooses the urgency level from a checklist, and every plan needs operator confirmation.
 
-**Prototype status.** The current prototype has no authentication or role-based access control, no encrypted emergency medical profile and no live SMS gateway. The controls above are requirements for the pilot. 
+**Explainability.** Every plan shows its chance of success, expected handover and worst case, with the full formula under "Why this plan?".
 
-**Prototype data.** The prototype stores no real patient data. 
+**Uncertainty.** Readiness estimates carry 90% credible intervals, and thin history is shrunk towards the hospital's overall rate rather than trusted on its own.
 
-### **5.5 Responsible AI and Fairness** 
+**Fairness.** Acceptance estimates could disadvantage hospitals with little history, such as smaller or peripheral facilities. Empirical-Bayes shrinkage softens this, and the pilot tracks outcomes by facility type and area.
 
-**No autonomous decisions.** GoldenLink makes no automated clinical triage decisions and sends no dispatch on its own. 
+**Feedback.** Operators can override any recommendation; overrides are recorded for review.
 
-**Explainability.** Every recommendation shows its estimated on-time probability and the factors behind it. The prototype shows an expandable score breakdown with ETA, Score and Trust. 
+## **6. Results**
 
-**Uncertainty.** Estimates carry confidence intervals. Hospitals with little history show a low-data warning. 
+### **6.1 What the Evidence Supports**
 
-**Fairness.** Acceptance estimates could systematically disadvantage hospitals with limited history, such as rural facilities. The pilot tracks outcomes by facility type and district, and the planner's prior is reviewed by operators 
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 19 of 28 
-
-before it is used in production. 
-
-**Feedback.** Operators can record a reason for overriding a recommendation. Overrides are reviewed monthly. 
-
-## **6. Results** 
-
-### **6.1 What the Evidence Supports** 
-
-|**Claim**|**Evidence**|**Where to**<br>**Look**|
+|**Claim**|**Evidence**|**Where to Look**|
 |---|---|---|
-|GoldenLink reduces incidents with a failed<br>destination|62.7% to 16.7% in the reference corridor; paired CI<br>excludes zero|Section 6.3|
-|GoldenLink halves the time to hospital<br>acceptance|10.6 to 4.8 minutes (median); paired CI excludes zero|Section 6.3|
-|GoldenLink modestly increases on-time<br>handover|+2.3 points (CI +1.3 to +3.4) in the reference corridor|Section 6.3|
-|Fleet size matters more than coordination<br>for handover time|On-time handover rises from 38.3% (3 ambulances) to<br>50.0% (8) under B4|Section 6.6|
-|Freshness checks protect against stale<br>hospital data|Failed destinations stay at 14.3% for B2 to B4 across stale<br>shares of 10% to 40%|Section 6.6|
-|The system is reproducible|Fixed seed; one command regenerates every table and<br>figure|Section 4.4|
+|Asking the hospital first removes dead ends|Single crashes: 32.7% to 1.1% from B0 to B1 alone; 0.6% for the full system|Section 6.3|
+|GoldenLink cuts the worst-case wait|p90 handover 63.5 to 49.6 min across all crashes (paired CI −16.1 to −11.8)|Section 6.3|
+|GoldenLink raises on-target handovers|55.5% to 63.8% across all crashes (+6.8 to +9.7 points)|Section 6.3|
+|Joint planning is needed for pile-ups|Double dispatch 99.7% with independent planning (B6), 0% with joint planning (B7)|Section 6.4|
+|Joint planning also speeds up pile-ups|B6 to B7: median handover −2.1 min (−2.7 to −1.3), on-scene 13.1 to 11.2 min|Section 6.4|
+|The 10-minute Platinum target needs more fleet, not just coordination|0% met in every configuration; reaching the scene alone takes about 8 min|Section 6.5|
+|The evaluation is reproducible|Fixed seed; one command reruns the twin and one regenerates the tables|Section 6.7|
 
+### **6.2 Evaluation Design**
 
+**Digital twin.** A seeded hidden-truth world on the real Pune road graph. The planner sees only what GoldenLink would see (declared status, history, telemetry); the twin holds the truth (true acceptance, true travel times, which units fail). Every crash draws its random variables once, and all configurations use the same draws (common random numbers), so differences are paired.
 
-### **6.2 Evaluation Design** 
+**Workloads.** S = 1,000 single crashes across Pune. M = 300 pile-ups of three crashes within 1.5 km (900 patients).
 
-**Configurations.** The five configurations are cumulative, so each adds one capability to the one before it. 
+**Configurations.** Each configuration adds one capability to the one before it.
 
 |**Config**|**Adds**|**Hospital Choice**|**Failure Handling**|
 |---|---|---|---|
-|B0|Baseline: nearest ambulance and nearest<br>hospital|Nearest first, with no capability<br>check|Phone detection, 5 to 10<br>minutes|
-|B1|Highway Chainage Locator and<br>RescueGraph|Declared capability, ranked by<br>estimated arrival|Phone detection|
-|B2|Readiness freshness, learned acceptance and<br>chain-based ranking|Chain ranked by on-time<br>probability|Phone detection|
-|B3|Parallel Rescue, with a pre-computed<br>backup|Primary chain plus backup<br>hospital|Button detection, 2 to 4<br>minutes|
-|B4|RescuePulse automated monitoring (full<br>system)|As B3|Automated detection, 1 to<br>3 minutes|
+|B0|Baseline: nearest ambulance, nearest capable hospital|Asked at the door; a refusal costs 5 min and a re-route|Discovered by phone (log-normal, median 5 min)|
+|B1|Hospital asked at dispatch|Request at dispatch (about 60 s), before driving|Phone|
+|B2|Monte Carlo reliability scoring with Beta readiness and P_cap|Best reliability and p90 ETA, not nearest|Phone|
+|B3|Backup ambulance and pre-alerted backup hospital|Primary plus backup|Backup ready, manual detection|
+|B4|RescuePulse automated monitoring|As B3|Silent ambulance detected in 45–90 s; silent hospital phoned at 3 min instead of a 5 min timeout|
+|B5|Golden-hour urgency re-weighting|Reliability target ≥ 40 min; fastest-first once the target has passed|As B4|
+|B6|B5 applied to pile-ups, each crash planned independently|Same snapshot for every crash|Double dispatch discovered after about 2.5 min|
+|B7|Joint deconfliction (full system)|Joint search over the top 8 options per crash|As B4; replacements never take another crash's ambulance|
 
+On single crashes B6 and B7 behave like B5, so S reports B0 to B5 and B7 = B5; M reports B6 and B7 separately.
 
-
-**Assumptions.** Every assumption is a named, configurable parameter. 
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 20 of 28 
+**Assumptions.** Every assumption is a named parameter in `DigitalTwin.java`.
 
 |**Parameter**|**Value**|**Basis**|
 |---|---|---|
-|Target time T|40 minutes from report to handover|Pilot target basis in the idea<br>submission|
-|Road speed|36 km/h mean, log-normal traffic noise with σ = 0.25<br>and correlation ρ = 0.5|Assumption for a mixed urban<br>and rural corridor|
-|Verification and dispatch|2 minutes and 1 minute|Assumption|
-|On-scene time and<br>bedside handover|8 minutes and 2 minutes|Assumption|
-|Incomplete location|15% of incidents without the locator (+3 to 6 minutes);<br>4% with the locator (+2 to 4 minutes)|Assumption|
-|Ambulance failure|5% of assignments|Assumption|
-|Incidents needing trauma<br>capability|60%|Assumption|
-|Stale hospital status|20% of hospitals per incident; 30% of stale statuses<br>misstate trauma capability|Assumption|
-|Hospital response|Phone median 2 minutes, app median 0.5 minutes, log-<br>normal spread 0.5|Assumption|
-|Non-response|10% of requests; timeouts of 5, 4 or 3 minutes by<br>detection mode|Assumption|
-|Learned acceptance|40 historical cases per hospital with a Beta(1,1) prior|Assumption|
-|Monte Carlo scenarios|500 per planning run|Implementation setting|
-|Horizon|Incidents unresolved at 120 minutes are censored|Implementation setting|
+|Travel time|Free-flow × time-of-day congestion × traffic shock (×1.5 with probability 0.08) × LogNormal(σ = 0.22)|Assumption for Pune city traffic|
+|Scene dwell|360 s × LogNormal(σ = 0.30)|Assumption|
+|Hospital acceptance|Hidden true rate per hospital, adjusted for night, evening, weekend and drift|Same generator as the history|
+|Stale declared status|Downtime probability 0.03 + 0.20·(1 − exp(−age/120 min))|Assumption|
+|Hospital at capacity|Declines with probability 0.55|Assumption|
+|Silent hospitals|3% of requests get no answer|Assumption|
+|Ambulance failure|1 − unit reliability (reliability 0.90 to 0.98)|Fleet data|
+|Planner samples|400 Monte Carlo samples per candidate|Implementation setting|
+|Bootstrap|1,000 paired resamples of crashes|Implementation setting|
 
+### **6.3 Main Results**
 
+**Single crashes (S, 1,000 crashes)**
 
-**Corridor.** Four hospitals sit at chainages −12 km (H2, district, no trauma), 9 km (H4, rural, no trauma), 28 km (H1, trauma centre) and 40 km (H3, multispecialty trauma, busy). Incidents occur uniformly between 0 and 20 km. Five ambulance bases are spaced from −25 km to 45 km. 
+|**Config**|**Median Handover (min)**|**p90 (min)**|**p95 (min)**|**Within Target (%)**|**Dead Ends (%)**|**Golden Hour Met (%)**|**Standard Met (%)**|
+|---|---|---|---|---|---|---|---|
+|**B0**|28.8|59.6|67.6|65.2|32.7|90.6|72.8|
+|**B1**|25.9|45.9|57.6|71.1|1.1|95.2|83.9|
+|**B2**|27.8|45.9|56.2|71.2|1.0|95.4|83.9|
+|**B3**|27.7|45.5|54.9|71.7|0.8|95.9|84.7|
+|**B4**|27.4|44.3|53.0|72.0|0.6|96.1|85.3|
+|**B5 = B7**|27.8|46.9|54.4|71.9|0.6|95.9|85.3|
 
-**Method.** Each incident draws its random variables once, and all five configurations use the same draws. Differences between configurations are therefore paired. Confidence intervals come from 2,000 bootstrap resamples of incidents. Sensitivity sweeps use the first 300 incidents of the same seeded stream. 
+**Pile-ups (M, 300 pile-ups, 900 patients)**
 
-### **6.3 Main Results** 
-
-|**Config**|**Median**<br>**Handover**<br>**(min), 95% CI**|**On-Time**<br>**Handover (%),**<br>**95% CI**|**Median**<br>**Acceptance**<br>**(min), 95% CI**|**Failed**<br>**Destinations**<br>**(%), 95% CI**|**90th**<br>**Pct.**<br>**(min)**|**Completed**<br>**(%)**|
+|**Config**|**Median Handover (min)**|**p90 (min)**|**Within Target (%)**|**Dead Ends (%)**|**On-Scene Median (min)**|**Double Dispatch (% of pile-ups)**|
 |---|---|---|---|---|---|---|
-|**B0**|45.9 (44.6–47.2)|34.2 (31.4–37.2)|10.6 (10.1–10.9)|62.7 (59.8–65.7)|79.9|96.9|
-|**B1**|45.4 (44.2–46.9)|36.0 (33.1–39.0)|4.6 (4.6–4.7)|22.5 (19.8–25.0)|79.5|96.8|
+|**B0**|37.4|68.8|44.8|43.2|13.1|99.3|
+|**B1**|32.1|55.8|53.4|1.7|13.1|99.3|
+|**B2**|33.4|54.8|54.1|0.9|13.0|99.7|
+|**B3**|33.4|54.7|54.4|0.7|13.0|99.7|
+|**B4**|33.3|54.1|54.8|0.4|13.0|99.7|
+|**B6**|33.8|55.5|54.7|0.3|13.1|99.7|
+|**B7**|31.7|53.3|54.8|0.3|11.2|**0.0**|
 
+### **Paired differences, B0 against B7, 95% CI**
 
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 21 of 28 
-
-|**Config**|**Median**<br>**Handover**|**On-Time**<br>**Handover (%),**|**Median**<br>**Acceptance**|**Failed**<br>**Destinations**|**90th**<br>**Pct.**|**Completed**<br>**(%)**|
-|---|---|---|---|---|---|---|
-||**(min), 95% CI**|**95% CI**|**(min), 95% CI**|**(%), 95% CI**|**(min)**||
-|**B2**|45.2 (44.2–46.5)|36.0 (33.1–39.0)|4.8 (4.7–4.8)|16.8 (14.6–19.1)|78.8|96.9|
-|**B3**|45.0 (44.0–46.1)|36.1 (33.2–39.1)|4.8 (4.7–4.8)|16.8 (14.6–19.1)|77.9|96.9|
-|**B4**|44.9 (43.7–45.9)|36.5 (33.5–39.5)|4.8 (4.7–4.8)|16.7 (14.4–19.0)|77.6|96.9|
-
-
-
-### **Paired differences against the baseline (B0), 95% CI** 
-
-|**Config**|**Δ Median Handover**<br>**(min)**|**Δ On-Time**<br>**(points)**|**Δ Median Acceptance**<br>**(min)**|**Δ Failed Destinations**<br>**(points)**|
+|**Workload**|**Δ Median Handover (min)**|**Δ p90 (min)**|**Δ Within Target (points)**|**Δ Dead Ends (points)**|
 |---|---|---|---|---|
-|**B1**|−0.5 (−0.9 to 0.0)|+1.8 (+0.9 to<br>+2.8)|−5.9 (−6.3 to −5.4)|−40.2 (−43.3 to −37.1)|
-|**B2**|−0.7 (−1.1 to −0.2)|+1.8 (+0.9 to<br>+2.8)|−5.8 (−6.2 to −5.3)|−45.9 (−49.1 to −42.6)|
-|**B3**|−0.9 (−1.5 to −0.4)|+1.9 (+1.0 to<br>+2.9)|−5.8 (−6.2 to −5.3)|−45.9 (−49.1 to −42.6)|
-|**B4**|−1.0 (−1.7 to −0.5)|+2.3 (+1.3 to<br>+3.4)|−5.8 (−6.2 to −5.3)|−46.0 (−49.2 to −42.7)|
+|**Single (1,000)**|28.8 → 27.8 (−2.2 to −0.1)|59.6 → 46.9 (−15.7 to −9.4)|65.2 → 71.9 (+5.2 to +8.5)|32.7 → 0.6 (−35.0 to −29.5)|
+|**Pile-ups (300)**|37.4 → 31.7 (−7.5 to −4.3)|68.8 → 53.3 (−19.4 to −11.8)|44.8 → 54.8 (+7.6 to +12.3)|43.2 → 0.3 (−45.7 to −39.9)|
+|**All (1,900)**|32.7 → 29.6 (−3.9 to −2.2)|63.5 → 49.6 (−16.1 to −11.8)|55.5 → 63.8 (+6.8 to +9.7)|37.7 → 0.5 (−39.4 to −35.0)|
 
+**Reading the results.** Most of the gain in reliability comes from B1, which asks the hospital before the ambulance drives: dead ends fall from 32.7% to 1.1%. Reliability scoring (B2) trades a slightly longer median for a safer choice of hospital, and the backup and monitoring layers (B3, B4) mainly shorten the tail: p95 falls from 56.2 to 53.0 minutes. Golden-hour re-weighting (B5) gives up a little of the single-crash p90 to put the most urgent patients first. The tables make the trade-off visible: removing almost all dead ends shortens the median by about 1 to 3 minutes, because driving and on-scene time dominate the timeline, but it shortens the worst case by 13 to 15 minutes.
 
+### **6.4 Pile-ups: Independent against Joint Planning**
 
-Figure 8: Time to handover by configuration (1,000 seeded incidents). The dashed line marks the 40-minute target. 
-
-**Reading the results.** Most of the improvement in destination reliability and acceptance time comes from B1 and B2: the chain-based ranking and readiness checks. The contingency and monitoring layers (B3 and B4) mainly reduce the tail of the distribution and add a smaller gain to on-time handover. The gains in B3 and B4 over B2 are modest and their intervals overlap, so they should be read as directional. The table makes the tradeoff visible: a 46-point reduction in failed destinations yields about a 1-minute reduction in median handover time, because transport and on-scene time dominate the timeline. 
-
-### **6.4 Pilot Targets Compared with the Model** 
-
-Figure 9: Pilot-aligned outcomes with 95% bootstrap confidence intervals. 
-
-|**Metric Panel**|**B0**|**B1**|**B2**|**B3**|**B4**|
-|---|---|---|---|---|---|
-|Median time to hospital acceptance (min)|10.6|4.6|4.8|4.8|4.8|
-|Incidents with a failed destination (%)|62.7|22.5|16.8|16.8|16.7|
-|Acceptance before ambulance reaches hospital (%)|97.0|97.0|97.0|97.0|97.0|
-|Handover within 40 minutes (%)|34.2|36.0|36.0|36.1|36.5|
-
-
-
-Figure 10: Cumulative change in median time to handover as each capability is added, from B0 to B4. 
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 22 of 28 
-
-|**Config**|**Component Added**|**Cumulative Change**|
-|---|---|---|
-|**B0**|Baseline: nearest ambulance, nearest hospital|45.9 min|
-|**B1**|+ Highway Chainage Locator and RescueGraph (declared)|−0.5 min|
-|**B2**|+ Readiness freshness, learned acceptance, chain-based|−0.7 min|
-|**B3**|+ Parallel Rescue contingency (manual status)|−0.9 min|
-|**B4**|+ RescuePulse automated monitoring (full system)|−0.9 min|
-
-
-
-|**Pilot Target (Idea Submission)**|**Model Result (B4 Against B0)**|**Assessment**|
-|---|---|---|
-|20% lower median time from report to|10.6 to 4.8 minutes, a 55%|Exceeded in the model|
-|hospital acceptance|reduction (50% to 58%)||
-|25% fewer avoidable refusals, diversions<br>or destination changes|62.7% to 16.7% of incidents, a 73%<br>relative reduction|Exceeded in the model|
-|At least 90% of cases with acceptance|97.0% in all configurations|Met by the baseline too; this scenario|
-|before ambulance arrival||does not discriminate|
-|95% successful access to consented,<br>verified profiles|Not simulated|Requires a field test|
-
-
-
-The pre-arrival target is not a useful test in this corridor, because the baseline already meets it. A pilot should measure it under degraded connectivity, where acceptance is more likely to lag behind the ambulance. 
-
-### **6.5 Interpretation** 
-
-- **Destination reliability is the main gain.** Refusals and changed destinations fall by 46 points, and acceptance arrives about 5.8 minutes sooner. 
-
-- **Travel time dominates handover time.** Coordination does not shorten the road. Median handover falls by about 1 minute, and on-time handover rises by 2.3 points. 
-
-- **Fleet size is the largest lever.** Going from 3 to 8 ambulance bases raises on-time handover from 38.3% to 50.0% under B4. Coordination and fleet placement are complementary, and both should be funded. 
-
-- **Readiness freshness protects against stale data.** When the share of stale statuses rises from 10% to 40%, B1 (declared status only) rises from 19.3% to 26.0% failed destinations. B2 to B4 stay at 14.3%. 
-
-- **Monitoring reduces the tail.** Compared with B2, B4 cuts the 90th percentile handover time from 78.8 to 77.6 minutes and raises on-time handover slightly. 
-
-### **6.6 Sensitivity Analysis** 
-
-Figure 11: On-time handover under three key uncertainties. Solid lines mark the baseline (B0) and the full system (B4). 
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 23 of 28 
-
-|**Parameter (Values Tested)**|**B0 On-Time**<br>**(%)**|**B4 On-Time**<br>**(%)**|**Failed Destinations (%), B1 / B2**<br>**to B4**|
+|**Measure (300 pile-ups)**|**B6 Independent**|**B7 Joint**|**Paired Change, 95% CI**|
 |---|---|---|---|
-|Ambulance failure probability: 2%, 5%,<br>10%, 20%|38.3, 37.3, 36.3,<br>32.0|39.7, 39.7, 38.7,<br>34.7|Unchanged by ambulance failure|
-|Stale hospital status share: 10%, 20%,|37.3 at each|39.7 at each|19.3, 21.3, 26.0 / 14.3 at each|
-|40%|value|value|value|
-|Ambulance fleet size: 3, 5, 8 bases|37.3, 37.3, 48.0|38.3, 39.7, 50.0|19.0, 21.3, 25.3 / 15.7 to 19.7|
+|Double dispatch|99.7%|0%|Eliminated|
+|Median handover|33.8 min|31.7 min|−2.1 min (−2.7 to −1.3)|
+|p90 handover|55.5 min|53.3 min|−2.2 min (−4.2 to −0.3)|
+|On-scene median|13.1 min|11.2 min|−1.9 min|
+|Within target|54.7%|54.8%|+0.1 points (−1.6 to +1.6)|
+|Operations per incident|2.19|1.61|Fewer re-assignments|
 
+When three crashes are planned from the same snapshot, each planner picks the same best ambulance, so nearly every pile-up starts with a double dispatch that has to be discovered and undone. The joint solver assigns different ambulances from the start, which reaches the scene about 2 minutes sooner.
 
+### **6.5 Interpretation**
 
-_The sweeps use 300 incidents per value, so they differ slightly from the main run of 1,000 incidents, as expected from sampling variation._ 
+- **Destination reliability is the main gain.** Dead ends fall from 37.7% to 0.5% overall, because the hospital is asked before the ambulance moves.
+- **The tail matters more than the median.** The p90 time to handover falls by 13.9 minutes. These are the patients most likely to die.
+- **Travel time dominates handover time.** Coordination does not shorten the road. The median falls by about 3 minutes.
+- **Platinum needs more fleet.** The 10-minute Platinum target is met in 0% of cases in every configuration, because reaching the scene alone takes about 8 minutes (median on-scene arrival 7.9 min for single crashes). This target needs more ambulances closer to demand, or first responders, not only better coordination.
+- **Golden Hour cases do well.** Under B4 to B7, 96% of single-crash Golden Hour patients and 92% of pile-up Golden Hour patients are handed over within 60 minutes.
+- **Pile-ups need joint planning.** Every independent configuration double-dispatches in almost every pile-up; joint planning removes it completely.
 
-### **6.7 Limitations and Threats to Validity** 
+### **6.6 Limitations and Threats to Validity**
 
-**Model, not field data.** The results come from a reference corridor model. Absolute times depend on the chosen geography, speeds and response distributions, and will change in a real corridor. 
+**Model, not field data.** The results come from a digital twin. Absolute times depend on the assumed speeds, congestion and response distributions, and will change in the field.
 
-**Hospital behaviour is simulated.** Acceptance and response rates are assumptions. Any advantage shows that the mechanism works under those assumptions, not that real hospitals behave this way. 
+**Hospital behaviour is simulated.** Acceptance and response rates come from a generator. Any advantage shows that the mechanism works under those assumptions, not that real hospitals behave this way.
 
-**Traffic is assumed.** Travel times use log-normal noise around a mean speed, not measured traffic. Estimates are least reliable during congestion. 
+**Traffic is assumed.** Travel times use time-of-day factors and log-normal noise, not measured traffic.
 
-**Single corridor.** The demonstration and the reference evaluation cover one 20 km stretch. Generalising to other corridors requires their own geometry, fleet and facility data. 
+**Shared generator.** The planner's history and the twin's truth come from related synthetic models, which may flatter the readiness model. A pilot must test it against real hospital behaviour.
 
-**Re-planning.** Plans are ranked on the chain they will try. After several sequential failures, the model does not re-plan from scratch, and a second simultaneous failure is not pre-planned. 
+**No sensitivity sweeps yet.** Sweeps over fleet size, stale-status share and failure rates are planned (Phase 5).
 
-**Post-pickup failures.** An ambulance that fails after pickup is recorded but not handled by the model. 
+**Post-pickup failures.** A failure after the patient is loaded is recorded but not re-planned in the twin.
 
-**Alert thresholds.** Alert thresholds are defaults and have not been validated with operators. 
+**No clinical outcomes.** Nothing here measures mortality, morbidity or clinical quality.
 
-**Mock integrations.** The SMS gateway is a mock. Live SMS delivery requires an agreement with a gateway provider. 
+**Prototype limits.** No authentication or role-based access, no service worker for true offline use, in-memory state that resets on restart, and no automated test suite or licence yet.
 
-**Learned acceptance needs history.** Hospitals with few past cases show a low-data warning and wider intervals. 
+### **6.7 Reproducibility**
 
-**No clinical outcomes.** Nothing here measures mortality, morbidity or clinical quality. 
+Seed 20261226; 1,000 single crashes and 300 pile-ups; 400 Monte Carlo samples per planning call; 1,000 paired bootstrap resamples; about 2 minutes of run time. Outputs: `data/twin/twin_outcomes.csv` (13,300 rows), `twin_meta.json` (all run parameters) and `twin_results.json` (every table in this section). Commands are in Section 4.4.
 
-**Synthetic Pune data.** All hospital data, incidents and historical trust records in the prototype are synthetic (seed 42). 
-
-**No access controls in the prototype.** There is no authentication or role-based access control, no encrypted emergency medical profile and no live SMS gateway. 
-
-**No test suite or licence yet.** No automated JUnit test suite or LICENSE file is included. 
-
-**Storage and sync.** Backend H2 storage is in memory and resets on restart; frontend state persists per browser in localStorage. Cross-tab sync works on the same browser and device; multi-device live sync would require subscribing the frontend to `/api/events` . 
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 24 of 28 
-
-### **6.8 Reproducibility** 
-
-Seed 42; 1,000 incidents per configuration; 2,000 bootstrap resamples; 300 incidents per sensitivity value. Outputs: `incidents.csv` , `summary.csv` , `paired_vs_B0.csv` , `sensitivity.csv` , `run_metadata.json` (all parameters) and the figures. The Spring Boot simulation module must reproduce these results within the tolerance set in its regression tests. The Python harness is the reference for the published figures. 
-
-## **7. Demo and Pitch Links** 
+## **7. Demo and Pitch Links**
 
 |**Item**|**Status / Details**|
 |---|---|
-|Demo video|Not supplied with this README.|
-|Pitch deck|Submit the separate pitch-deck file, if required by the organiser.|
-|Idea submission, Card 01|Submitted through the competition platform.|
-|Live prototype|Static deployment on Vercel (zero build); see the repository for configuration.|
+|Intro video|`media/GoldenLink_Intro.mp4` (19.5 s)|
+|Safety video|`media/GoldenLink_Safety.mp4` (33.7 s)|
+|Prototype demo video|To be recorded from the script in the project notes|
+|Pitch deck|`GoldenLink_Pitch_Deck_v3.pptx` (22 slides) and `GoldenLink_Pitch_Deck_v3_10slides.pptx`|
+|Build plan|`PLAN.md`|
 |Source code|https://github.com/jaymatere08/GoldenLink|
 
+## **8. Roadmap, Pilot and Risks**
 
-
-## **8. Roadmap, Pilot and Risks** 
-
-### **8.1 Roadmap** 
+### **8.1 Roadmap**
 
 |**Stage**|**What Happens**|**What It Needs**|
 |---|---|---|
-|**1. Prototype**<br>**(complete)**|End-to-end workflow and reference<br>evaluation; automated tests still to be<br>added|Project team|
-|**2. Validation**|Calibrate the corridor against partner<br>data; 1,000 or more seeded runs per<br>configuration; sensitivity analysis|Domain review of parameters|
-|**3. Controlled**<br>**pilot**|One highway corridor; matched incidents<br>compared with the baseline|A district or highway-response authority as sponsor; 2 to 3<br>participating hospitals; one ambulance operator; an<br>approved data exchange; clinical, legal and security review|
-|**4. Scale**|More corridors, then a district and a state,<br>through the same adapter interfaces|Integration agreements; funding for hosting, SMS and<br>mapping|
-
-
-
-Figure 12: Indicative roadmap from prototype to scale-up. Durations depend on approvals and partner onboarding. 
-
-|**Phase**|**Indicative Window (Months)**|
-|---|---|
-|Prototype completion and internal testing|M0–M3|
-|Simulation calibration and peer review|M2–M5|
-
-
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 25 of 28 
+|**Phases 0 to 3 (complete)**|Real Pune road graph, core rescue loop, golden-hour countdown, pile-up deconfliction|Project team|
+|**Phase 4 (mostly complete)**|Role pages built; still to add a PWA service worker and JWT role-based access|Project team|
+|**Phase 5 (complete; console to do)**|Digital twin and B0 to B7 evidence; sensitivity sweeps and an in-app simulation console still to add|Project team|
+|**Phase 6**|PostgreSQL 16 + PostGIS, Kafka (incident timeline, telemetry, planner jobs), Redis route cache and claims, Quartz learning jobs, Docker Compose|Hosting budget|
+|**Phase 7**|Scripted 10-minute demo, seeded replays, stress variant|Project team|
+|**Controlled pilot**|One area of Pune with real readiness data, compared against matched baseline incidents|A sponsor; 2 to 3 hospitals; one ambulance operator; an approved data exchange; clinical, legal and security review|
+|**Scale**|More districts, then a state, through the same interfaces|Integration agreements; funding for hosting, SMS and mapping|
 
 |**Phase**|**Indicative Window (Months)**|
 |---|---|
+|Prototype hardening and tests|M0–M3|
+|Twin calibration and sensitivity analysis|M2–M5|
 |Stakeholder workshops (112, EMS, hospitals)|M3–M6|
 |Approvals: MoU, ethics, data-protection review|M5–M10|
 |Integration: hospitals, ambulance operator, data exchange|M9–M14|
-|Controlled pilot on one highway corridor|M14–M20|
+|Controlled pilot in Pune|M14–M20|
 |Evaluation and independent report|M20–M24|
 |Scale-up plan: district, then state|M22–M30|
 
+**Our ask.** A pilot sponsor, and two or three Pune hospitals willing to share readiness data and test the accept-before-arrival workflow.
 
-
-**Our ask.** A pilot sponsor, and two or three hospitals willing to share readiness data and test the acceptance workflow on one corridor. 
-
-### **8.2 Risk Register** 
+### **8.2 Risk Register**
 
 |**Risk**|**Likelihood**|**Impact**|**Mitigation**|
 |---|---|---|---|
-|Approval and data-sharing<br>delays|High|High|Start with a sponsor letter and a data-protection impact<br>assessment; use synthetic data until approved|
-|Hospital adoption and<br>readiness data quality|Medium|High|Start with 2 to 3 hospitals; keep manual confirmation; show<br>data age prominently|
-|Ambulance operator<br>integration|Medium|High|Begin with a status feed the operator already produces; use<br>the button-based mode first|
-|Mobile connectivity on<br>highways|High|Medium|Offline reporting; SMS fallback; the locator works without<br>GPS|
-|Routing data quality|Medium|Medium|Validate routed distances against field measurements before<br>each release|
-|Privacy and misuse of<br>medical data|Low|High|Role-based access, logging, encryption, minimisation; no<br>medical data in the prototype|
-|Over-reliance on automated<br>plans|Medium|High|Human control at every critical step; explainable estimates;<br>operator training and override logging|
+|Approval and data-sharing delays|High|High|Start with a sponsor letter and a data-protection impact assessment; use synthetic data until approved|
+|Hospital adoption and readiness data quality|Medium|High|Start with 2 to 3 hospitals; one-tap Accept / Can't take; show data age prominently|
+|Ambulance operator integration|Medium|High|Begin with the crew's phone GPS and step buttons already in the prototype|
+|Mobile connectivity|High|Medium|Offline report queue with idempotent resend; km-marker location without GPS|
+|Routing data quality|Medium|Medium|Validate routed times against field measurements before each release|
+|Privacy and misuse of data|Low|High|Role-based access, logging, encryption and minimisation; no medical data in the prototype|
+|Over-reliance on automated plans|Medium|High|Human confirmation at every critical step; explainable estimates; override logging|
 |Funding for scale-up|Medium|Medium|Costs are staged; the prototype cost is under INR 50,000|
 
+## **9. Team**
 
-
-## **9. Team** 
-
-Delulu Dynamics, Pune Institute of Computer Technology (PICT), Pune, Maharashtra 
+Delulu Dynamics, Pune Institute of Computer Technology (PICT), Pune, Maharashtra
 
 |**Member**|**Role**|**Contribution**|
 |---|---|---|
 |Diksha Jadhav|Team member|Project development and documentation|
 |Jay Matere|Team member|Project development and documentation|
 
+## **10. References**
 
+1. Ministry of Road Transport and Highways, Road Accidents in India 2024, Executive Summary and Section 1. https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf
+2. Ministry of Road Transport and Highways, Road Accidents in India 2021, Table 1.6 (historical severity series). https://morth.gov.in/backend/documents/uploaded/1755600426_RA_2021_Compressed.pdf
+3. Dataful, compilation of MoRTH road-accident reports, protective-gear and annual fatality data. Figures should be checked against official tables before publication.
+4. GoldenLink v3 Java Edition specification. Internal project description of the workflow, formulas and prototype boundaries.
+5. Press Information Bureau, Ministry of Road Transport and Highways, written reply on PM-RAHAT, 11 March 2026. https://pib.gov.in/PressReleseDetailm.aspx?PRID=2238637
+6. Press Information Bureau, Ministry of Road Transport and Highways, cashless treatment of road accident victims. https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2220125
+7. Notification S.O. 2015(E), 5 May 2025, Prime Minister Road Accident Victims' Hospitalisation and Assured Treatment Scheme, as described in the PIB release [5].
+8. National Health Authority, Ayushman Bharat Digital Mission, Health Facility Registry. https://facility.abdm.gov.in
+9. National Health Authority, Health Facility Registry: SOP for verifiers. https://abdm.gov.in
+10. AIKosh, National hospital directory with geocodes and additional parameters. https://aikosh.indiaai.gov.in
+11. OpenStreetMap contributors, map data under the Open Database License (ODbL). https://www.openstreetmap.org/copyright
+12. JGraphT, a Java library of graph theory data structures and algorithms. https://jgrapht.org
+13. Digital Personal Data Protection Act, 2023 (India).
+14. Motor Vehicles Act, 1988, Section 162, as referenced in MoRTH and PIB releases [5, 6].
+15. Apache Commons Math 3. https://commons.apache.org/proper/commons-math/
+16. Esri World Light Gray Canvas basemap tiles, used in the prototype.
 
-GoldenLink: Coordination Before Arrival — README 
-
-Page 26 of 28 
-
-## **10. References** 
-
-1. Ministry of Road Transport and Highways, Road Accidents in India 2024, Executive Summary and Section 1. https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf 
-
-2. Ministry of Road Transport and Highways, Road Accidents in India 2021, Table 1.6 (historical severity series). https://morth.gov.in/backend/documents/uploaded/1755600426_RA_2021_Compressed.pdf 
-
-3. Dataful, compilation of MoRTH road-accident reports, protective-gear and annual fatality data. Figures should be checked against official tables before publication. 
-
-4. GoldenLink Project Concept, version 2.0. Internal project description of the proposed workflow, features and prototype boundaries. 
-
-5. Press Information Bureau, Ministry of Road Transport and Highways, written reply on PM-RAHAT, 11 March 2026. https://pib.gov.in/PressReleseDetailm.aspx?PRID=2238637 
-
-6. Press Information Bureau, Ministry of Road Transport and Highways, cashless treatment of road accident victims. https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2220125 
-
-7. Notification S.O. 2015(E), 5 May 2025, Prime Minister Road Accident Victims' Hospitalisation and Assured Treatment Scheme, as described in the PIB release [5]. 
-
-8. National Health Authority, Ayushman Bharat Digital Mission, Health Facility Registry. https://facility.abdm.gov.in 
-
-9. National Health Authority, Health Facility Registry: SOP for verifiers. https://abdm.gov.in 
-
-10. AIKosh, National hospital directory with geocodes and additional parameters. https://aikosh.indiaai.gov.in 
-
-11. Geofabrik, OpenStreetMap data extract for India (ODbL). https://download.geofabrik.de/asia/india.html 
-
-12. OpenStreetMap Wiki, India Health Facilities Import. 
-
-- https://wiki.openstreetmap.org/wiki/India_Health_Facilities_Import 
-
-13. Digital Personal Data Protection Act, 2023 (India). 
-
-14. Motor Vehicles Act, 1988, Section 162, as referenced in MoRTH and PIB releases [5, 6]. 
-
-15. Project OSRM public driving API, router.project-osrm.org/route/v1/driving, with OpenStreetMap data (ODbL). 
-
-16. Esri World Topo Map and OpenStreetMap France raster tiles, used as keyless basemaps in the prototype. 
-
-## **Appendix A. Glossary** 
+## **Appendix A. Glossary**
 
 |**Term**|**Meaning**|
 |---|---|
 |**ABDM**|Ayushman Bharat Digital Mission|
-|**B0 to B4**|Evaluation configurations, from baseline to full system|
+|**ALS / BLS**|Advanced / Basic Life Support ambulance|
+|**B0 to B7**|Evaluation configurations, from baseline to full system|
+|**Beta posterior**|A probability distribution for a hospital's acceptance rate, updated from its history|
 |**CI**|Confidence interval (95% unless stated)|
-|**Chain**|An ambulance together with an ordered list of hospitals to try|
 |**Common random numbers**|Using identical random draws for every configuration, so that comparisons are paired|
+|**CSR**|Compressed Sparse Row, a compact array layout for graph adjacency|
+|**Dead end**|A crash where the ambulance reaches a hospital that refuses the patient|
+|**Digital twin**|A simulated copy of the Pune response system that holds the hidden truth|
+|**Double dispatch**|Two incidents assigned the same ambulance at the same time|
 |**DPDP Act**|Digital Personal Data Protection Act, 2023|
 |**eDAR**|Electronic Detailed Accident Report (MoRTH)|
 |**ERSS**|Emergency Response Support System (112)|
-|**Failed destination**|A hospital refusal, or a change of destination after selection|
-
-
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 27 of 28 
-
-|**Term**|**Meaning**|
-|---|---|
-|**H2**|Embedded in-memory Java database used by the optional backend|
+|**Golden Hour / Platinum / Standard**|Urgency levels with 60, 10 and 40 minute targets|
 |**HFR**|Health Facility Registry|
+|**LRU cache**|A cache that evicts the least recently used entry first|
 |**MoRTH**|Ministry of Road Transport and Highways|
-|**NH, SH**|National Highway, State Highway|
 |**ODbL**|Open Database License (OpenStreetMap data)|
-|**OSRM**|Open Source Routing Machine, the public driving-route API used for ETAs|
+|**p90**|90th percentile: 9 in 10 patients are handed over faster than this|
 |**PM-RAHAT**|Prime Minister's Road Accident Victims' Hospitalisation and Assured Treatment Scheme|
-|**RescuePulse**|GoldenLink's rule-based monitoring engine|
-|**SSE**|Server-Sent Events, used for live updates from the backend|
-|**TMS**|Transaction Management System (National Health Authority)|
-
-
-
-GoldenLink: Coordination Before Arrival — README 
-
-Page 28 of 28 
-
+|**RescuePulse**|GoldenLink's rule-based monitoring engine (alerts R0 to R17)|
+|**STOMP**|Simple Text Oriented Messaging Protocol, used over WebSocket for live updates|
+|**u**|Golden-hour urgency multiplier, from 1.0 to 5.0|

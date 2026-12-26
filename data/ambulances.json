@@ -1,0 +1,146 @@
+[
+ {
+  "id": "A-01",
+  "type": "ALS",
+  "base": "Shivajinagar 108 Base",
+  "lat": 18.53,
+  "lon": 73.852,
+  "crew": "2 EMT",
+  "reliability": 0.965
+ },
+ {
+  "id": "A-02",
+  "type": "BLS",
+  "base": "Kothrud Depot",
+  "lat": 18.504,
+  "lon": 73.816,
+  "crew": "EMT + Paramedic",
+  "reliability": 0.911
+ },
+ {
+  "id": "A-03",
+  "type": "ALS",
+  "base": "Katraj Chowk Post",
+  "lat": 18.457,
+  "lon": 73.858,
+  "crew": "2 EMT",
+  "reliability": 0.931
+ },
+ {
+  "id": "A-04",
+  "type": "BLS",
+  "base": "Hinjewadi Phase 2 Post",
+  "lat": 18.588,
+  "lon": 73.72,
+  "crew": "Paramedic + Driver",
+  "reliability": 0.965
+ },
+ {
+  "id": "A-05",
+  "type": "ALS",
+  "base": "Warje Bridge Post",
+  "lat": 18.485,
+  "lon": 73.799,
+  "crew": "2 EMT",
+  "reliability": 0.973
+ },
+ {
+  "id": "A-06",
+  "type": "ALS",
+  "base": "Pimpri Chowk Base",
+  "lat": 18.624,
+  "lon": 73.804,
+  "crew": "Paramedic + Driver",
+  "reliability": 0.901
+ },
+ {
+  "id": "A-07",
+  "type": "BLS",
+  "base": "Nigdi Bhakti-Shakti Post",
+  "lat": 18.661,
+  "lon": 73.772,
+  "crew": "2 EMT",
+  "reliability": 0.967
+ },
+ {
+  "id": "A-08",
+  "type": "ALS",
+  "base": "Hadapsar Gadital Base",
+  "lat": 18.502,
+  "lon": 73.933,
+  "crew": "Paramedic + Driver",
+  "reliability": 0.98
+ },
+ {
+  "id": "A-09",
+  "type": "BLS",
+  "base": "Kharadi Bypass Post",
+  "lat": 18.553,
+  "lon": 73.942,
+  "crew": "2 EMT",
+  "reliability": 0.981
+ },
+ {
+  "id": "A-10",
+  "type": "ALS",
+  "base": "Viman Nagar Base",
+  "lat": 18.57,
+  "lon": 73.91,
+  "crew": "2 EMT",
+  "reliability": 0.983
+ },
+ {
+  "id": "A-11",
+  "type": "BLS",
+  "base": "Swargate Depot",
+  "lat": 18.5,
+  "lon": 73.858,
+  "crew": "2 EMT",
+  "reliability": 0.984
+ },
+ {
+  "id": "A-12",
+  "type": "ALS",
+  "base": "Aundh Base",
+  "lat": 18.562,
+  "lon": 73.812,
+  "crew": "EMT + Paramedic",
+  "reliability": 0.929
+ },
+ {
+  "id": "A-13",
+  "type": "BLS",
+  "base": "Wagholi Post",
+  "lat": 18.579,
+  "lon": 73.981,
+  "crew": "Paramedic + Driver",
+  "reliability": 0.978
+ },
+ {
+  "id": "A-14",
+  "type": "ALS",
+  "base": "Wakad Bridge Post",
+  "lat": 18.598,
+  "lon": 73.764,
+  "crew": "2 EMT",
+  "reliability": 0.935
+ },
+ {
+  "id": "A-15",
+  "type": "BLS",
+  "base": "Bhosari Post",
+  "lat": 18.627,
+  "lon": 73.845,
+  "crew": "Paramedic + Driver",
+  "reliability": 0.927
+ },
+ {
+  "id": "A-16",
+  "type": "ALS",
+  "base": "Chandani Chowk Post",
+  "lat": 18.508,
+  "lon": 73.779,
+  "crew": "2 EMT",
+  "reliability": 0.938
+ }
+]

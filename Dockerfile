@@ -1,10 +1,12 @@
 # GoldenLink backend: builds from this repository (Render, Koyeb, Railway, Fly.io, or any Docker host).
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /src/backend
-COPY backend/pom.xml .
-RUN mvn -q -B dependency:go-offline
+COPY backend/pom.xml backend/maven-settings.xml ./
+# Maven Central rate-limits shared build hosts (HTTP 429): download through Google's mirror, and retry with backoff.
+ENV MVN_SETTINGS="-s /src/backend/maven-settings.xml" MAVEN_OPTS="-Daether.connector.http.retryHandler.count=5 -Daether.connector.http.retryHandler.interval=10000"
+RUN n=0; until mvn -q -B $MVN_SETTINGS dependency:go-offline; do n=$((n+1)); [ "$n" -ge 4 ] && exit 1; echo "Maven download failed, retry $n in $((n*30))s"; sleep $((n*30)); done
 COPY backend/src ./src
-RUN mvn -q -B package -DskipTests
+RUN n=0; until mvn -q -B $MVN_SETTINGS package -DskipTests; do n=$((n+1)); [ "$n" -ge 4 ] && exit 1; echo "Maven build failed, retry $n in $((n*30))s"; sleep $((n*30)); done
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app

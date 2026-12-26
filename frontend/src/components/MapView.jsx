@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Polyline, Circle, CircleMarker, Toolti
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Construction, MousePointerClick, X } from 'lucide-react'
-import { pct } from '../lib'
+import { pct, post } from '../lib'
 import { LastMile, AutoResize } from './BaseMap'
 
 const icon = (html, cls = '') => L.divIcon({ className: cls, html, iconSize: [0, 0] })
@@ -150,7 +150,7 @@ export default function MapView({ world, meta, selected, onSelect, mode, setMode
       )}
       <div className="map-overlay map-tools">
         <button className={`btn sm ${mode === 'closure' ? 'coral' : ''}`} onClick={() => setMode(mode === 'closure' ? null : 'closure')}><Construction size={14} /> Road closure</button>
-        {(world?.closures || []).length > 0 && <button className="btn sm" onClick={() => fetch('/api/roads/open-all', { method: 'POST' })}>Reopen roads</button>}
+        {(world?.closures || []).length > 0 && <button className="btn sm" onClick={() => post('/roads/open-all')}>Reopen roads</button>}
       </div>
       <div className="map-overlay legend glass">
         <span><i style={{ background: '#2bb89a' }} />Free ambulance</span>

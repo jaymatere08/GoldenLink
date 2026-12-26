@@ -1,8 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Client } from '@stomp/stompjs'
 
+/** Backend address. Empty = same host (local dev through the Vite proxy).
+ *  On Vercel set VITE_API_BASE, e.g. https://your-space.hf.space */
+export const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '')
+const WS_URL = API_BASE
+  ? API_BASE.replace(/^http/, 'ws') + '/ws'
+  : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`
+
 export async function post(path, body = {}) {
-  const r = await fetch('/api' + path, {
+  const r = await fetch(API_BASE + '/api' + path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -13,7 +20,7 @@ export async function post(path, body = {}) {
 }
 
 export async function get(path) {
-  const r = await fetch('/api' + path)
+  const r = await fetch(API_BASE + '/api' + path)
   return r.json()
 }
 
@@ -24,9 +31,8 @@ export function useWorld() {
   const lastMsg = useRef(0)
 
   useEffect(() => {
-    const proto = location.protocol === 'https:' ? 'wss' : 'ws'
     const client = new Client({
-      brokerURL: `${proto}://${location.host}/ws`,
+      brokerURL: WS_URL,
       reconnectDelay: 2000,
       onConnect: () => {
         setLive(true)

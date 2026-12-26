@@ -25,11 +25,15 @@ public class RoutingService {
     /** ~1 MB per tree on the 85k-junction Pune graph; boxed JGraphT trees were ~10 MB each. */
     private final Map<String, Tree> cache = new LinkedHashMap<>(64, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<String, Tree> e) { return size() > 160; }
+        protected boolean removeEldestEntry(Map.Entry<String, Tree> e) { return size() > maxTrees; }
     };
 
-    public RoutingService(RoadGraph rg) {
+    /** LRU capacity (goldenlink.routing.cache-trees); lower it on small hosts. */
+    private final int maxTrees;
+
+    public RoutingService(RoadGraph rg, @org.springframework.beans.factory.annotation.Value("${goldenlink.routing.cache-trees:160}") int maxTrees) {
         this.rg = rg;
+        this.maxTrees = maxTrees;
         int n = rg.nodeCount(), m = rg.eFrom.length;
         fStart = new int[n + 1]; rStart = new int[n + 1];
         for (int e = 0; e < m; e++) { fStart[rg.eFrom[e] + 1]++; rStart[rg.eTo[e] + 1]++; }

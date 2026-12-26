@@ -1,0 +1,8 @@
+frontend/
+data/raw/
+data/twin/
+tools/
+media/
+backend/target/
+*.log
+*.pptx

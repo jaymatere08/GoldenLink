@@ -795,6 +795,8 @@ Delulu Dynamics, Pune Institute of Computer Technology (PICT), Pune, Maharashtra
 |Diksha Jadhav|[@Dikshajadhav7](https://github.com/Dikshajadhav7)|Team member|Project development and documentation|
 |Jay Matere|[@jaymatere08](https://github.com/jaymatere08)|Team member|Project development and documentation|
 
+Questions, bug reports and suggestions are welcome: please open an issue on the [GitHub repository](https://github.com/jaymatere08/GoldenLink/issues).
+
 ## **10. References**
 
 1. Ministry of Road Transport and Highways, Road Accidents in India 2024, Executive Summary and Section 1. https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf

@@ -790,10 +790,10 @@ Seed 20261226; 1,000 single crashes and 300 pile-ups; 400 Monte Carlo samples pe
 
 Delulu Dynamics, Pune Institute of Computer Technology (PICT), Pune, Maharashtra
 
-|**Member**|**Role**|**Contribution**|
-|---|---|---|
-|Diksha Jadhav|Team member|Project development and documentation|
-|Jay Matere|Team member|Project development and documentation|
+|**Member**|**GitHub**|**Role**|**Contribution**|
+|---|---|---|---|
+|Diksha Jadhav|[@Dikshajadhav7](https://github.com/Dikshajadhav7)|Team member|Project development and documentation|
+|Jay Matere|[@jaymatere08](https://github.com/jaymatere08)|Team member|Project development and documentation|
 
 ## **10. References**
 
